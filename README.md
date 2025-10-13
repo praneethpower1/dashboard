@@ -2,7 +2,7 @@
 
 A comprehensive digital platform for IEP (Individualized Education Program) resource management and parent communication. This application provides a centralized hub for parents, educators, and students to access resources, track progress, and maintain effective communication.
 
-## 🎯 Features
+Features
 
 ### Core Functionality
 - **Parent Dashboard**: Overview of student progress, upcoming meetings, and quick actions
@@ -24,7 +24,7 @@ A comprehensive digital platform for IEP (Individualized Education Program) reso
 - **Auto-Summarization**: Brief overviews of lengthy IEP reports
 - **Intelligent Search**: Semantic search across all resources and documents
 
-## 🛠️ Tech Stack
+## Tech Stack
 
 ### Frontend
 - **Vue.js 3** - Progressive JavaScript framework
@@ -43,7 +43,7 @@ A comprehensive digital platform for IEP (Individualized Education Program) reso
 - **Google Gemini** - Alternative AI model
 - **ChromaDB** - Vector similarity search
 
-## 🚀 Getting Started
+##  Getting Started
 
 ### Prerequisites
 - Node.js 16+ 
@@ -105,7 +105,7 @@ dashboard/
 └── README.md             # Project documentation
 ```
 
-## 🔧 Configuration
+##  Configuration
 
 ### Firebase Setup
 1. Create a new Firebase project
@@ -124,7 +124,7 @@ The application uses the following Firestore collections:
 - `documents` - File metadata and storage references
 - `students` - Student profiles and IEP data
 
-## 🎨 UI Components
+##  UI Components
 
 The application uses PrimeVue components with TailwindCSS for styling:
 - **Cards**: Information containers with consistent styling
@@ -133,7 +133,7 @@ The application uses PrimeVue components with TailwindCSS for styling:
 - **Data Display**: Tables, lists, and progress indicators
 - **Navigation**: Responsive header and sidebar navigation
 
-## 🔐 Authentication & Authorization
+##  Authentication & Authorization
 
 ### User Roles
 - **Parent**: Access to child's IEP data, communication, and resources
@@ -147,14 +147,14 @@ The application uses PrimeVue components with TailwindCSS for styling:
 - Encrypted communication
 - Privacy settings and data retention policies
 
-## 📱 Responsive Design
+##  Responsive Design
 
 The application is fully responsive and optimized for:
 - Desktop computers (1024px+)
 - Tablets (768px - 1023px)
 - Mobile devices (320px - 767px)
 
-## 🚀 Deployment
+##  Deployment
 
 ### Vercel (Recommended)
 1. Connect your GitHub repository to Vercel
@@ -168,7 +168,7 @@ The application is fully responsive and optimized for:
 4. Build: `npm run build`
 5. Deploy: `firebase deploy`
 
-## 🤝 Contributing
+##  Contributing
 
 1. Fork the repository
 2. Create a feature branch: `git checkout -b feature-name`
@@ -176,18 +176,18 @@ The application is fully responsive and optimized for:
 4. Push to branch: `git push origin feature-name`
 5. Submit a pull request
 
-## 📄 License
+##  License
 
 This project is licensed under the MIT License - see the LICENSE file for details.
 
-## 🆘 Support
+##  Support
 
 For support and questions:
 - Create an issue in the GitHub repository
 - Contact the development team
 - Check the documentation wiki
 
-## 🔮 Future Enhancements
+##  Future Enhancements
 
 - **Mobile App**: Native iOS and Android applications
 - **Advanced Analytics**: Detailed progress tracking and insights
@@ -199,5 +199,4 @@ For support and questions:
 
 ---
 
-Built with ❤️ for the special education community
 
