@@ -275,19 +275,22 @@ const newResource = reactive({
 })
 
 const categoryOptions = [
-  { label: 'General Guidance', value: 'general' },
-  { label: 'Assessment & Eligibility', value: 'assessment' },
-  { label: 'Goal Setting & Progress', value: 'goals' },
-  { label: 'Parent Advocacy', value: 'advocacy' },
-  { label: 'Assistive Technology', value: 'technology' },
-  { label: 'Transition Planning', value: 'transition' }
+  { label: 'All Categories', value: 'all' },
+  { label: 'General Reference', value: 'general-reference' },
+  { label: 'Assessment & Eligibility', value: 'assessment-eligibility' },
+  { label: 'Goal Setting & Progress', value: 'goals-progress' },
+  { label: 'Parent Advocacy', value: 'parent-advocacy' },
+  { label: 'Assistive Technology', value: 'assistive-technology' },
+  { label: 'Transition Planning', value: 'transition-planning' },
+  { label: 'Communication & Collaboration', value: 'communication-collaboration' },
+  { label: 'Legal & Rights', value: 'legal-rights' }
 ]
 
 const audienceOptions = [
+  { label: 'All Audiences', value: 'all' },
   { label: 'Parents', value: 'parent' },
   { label: 'Educators', value: 'educator' },
-  { label: 'Students', value: 'student' },
-  { label: 'All', value: 'all' }
+  { label: 'Students', value: 'student' }
 ]
 
 const typeOptions = [
@@ -300,52 +303,68 @@ const typeOptions = [
 
 const categories = ref([
   {
-    id: 'general',
-    name: 'General Guidance',
-    description: 'IEP process overview, rights, and timelines',
+    id: 'general-reference',
+    name: 'General Reference',
+    description: 'IEP vs 504 differences, parent guides, and process overview',
     icon: 'pi pi-book',
     color: 'bg-blue-100 text-blue-600',
-    count: 15
-  },
-  {
-    id: 'assessment',
-    name: 'Assessment & Eligibility',
-    description: 'Evaluation processes and documentation',
-    icon: 'pi pi-clipboard',
-    color: 'bg-green-100 text-green-600',
-    count: 12
-  },
-  {
-    id: 'goals',
-    name: 'Goal Setting & Progress',
-    description: 'SMART goals and tracking tools',
-    icon: 'pi pi-chart-line',
-    color: 'bg-purple-100 text-purple-600',
-    count: 18
-  },
-  {
-    id: 'advocacy',
-    name: 'Parent Advocacy',
-    description: 'Communication templates and rights',
-    icon: 'pi pi-users',
-    color: 'bg-orange-100 text-orange-600',
-    count: 10
-  },
-  {
-    id: 'technology',
-    name: 'Assistive Technology',
-    description: 'Tools and accommodations',
-    icon: 'pi pi-cog',
-    color: 'bg-teal-100 text-teal-600',
     count: 8
   },
   {
-    id: 'transition',
+    id: 'assessment-eligibility',
+    name: 'Assessment & Eligibility',
+    description: 'Evaluation processes, documentation, and eligibility criteria',
+    icon: 'pi pi-clipboard',
+    color: 'bg-green-100 text-green-600',
+    count: 6
+  },
+  {
+    id: 'goals-progress',
+    name: 'Goal Setting & Progress',
+    description: 'SMART goals, progress tracking, and monitoring tools',
+    icon: 'pi pi-chart-line',
+    color: 'bg-purple-100 text-purple-600',
+    count: 5
+  },
+  {
+    id: 'parent-advocacy',
+    name: 'Parent Advocacy',
+    description: 'Communication templates, rights, and advocacy strategies',
+    icon: 'pi pi-users',
+    color: 'bg-orange-100 text-orange-600',
+    count: 7
+  },
+  {
+    id: 'assistive-technology',
+    name: 'Assistive Technology',
+    description: 'Tools, accommodations, and technology support',
+    icon: 'pi pi-cog',
+    color: 'bg-teal-100 text-teal-600',
+    count: 4
+  },
+  {
+    id: 'transition-planning',
     name: 'Transition Planning',
-    description: 'High school to college/career',
+    description: 'High school to college/career transition support',
     icon: 'pi pi-arrow-right',
     color: 'bg-pink-100 text-pink-600',
-    count: 6
+    count: 3
+  },
+  {
+    id: 'communication-collaboration',
+    name: 'Communication & Collaboration',
+    description: 'Building partnerships with schools and educators',
+    icon: 'pi pi-comments',
+    color: 'bg-indigo-100 text-indigo-600',
+    count: 4
+  },
+  {
+    id: 'legal-rights',
+    name: 'Legal & Rights',
+    description: 'Procedural safeguards, due process, and legal rights',
+    icon: 'pi pi-shield',
+    color: 'bg-red-100 text-red-600',
+    count: 3
   }
 ])
 
@@ -360,8 +379,7 @@ const handleCategoryChange = () => {
 }
 
 const handleAudienceChange = () => {
-  // Filter by audience
-  console.log('Audience changed:', selectedAudience.value)
+  resourceStore.setSelectedAudience(selectedAudience.value)
 }
 
 const filterByCategory = (categoryId) => {
@@ -371,12 +389,14 @@ const filterByCategory = (categoryId) => {
 
 const getCategorySeverity = (category) => {
   const severityMap = {
-    'general': 'info',
-    'assessment': 'success',
-    'goals': 'warning',
-    'advocacy': 'danger',
-    'technology': 'info',
-    'transition': 'secondary'
+    'general-reference': 'info',
+    'assessment-eligibility': 'success',
+    'goals-progress': 'warning',
+    'parent-advocacy': 'danger',
+    'assistive-technology': 'info',
+    'transition-planning': 'secondary',
+    'communication-collaboration': 'info',
+    'legal-rights': 'danger'
   }
   return severityMap[category] || 'info'
 }
@@ -423,6 +443,7 @@ const clearFilters = () => {
   selectedAudience.value = 'all'
   resourceStore.setSearchQuery('')
   resourceStore.setSelectedCategory('all')
+  resourceStore.setSelectedAudience('all')
 }
 
 const addResource = async () => {

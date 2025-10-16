@@ -375,6 +375,8 @@
 <script setup>
 import { ref, reactive, computed, onMounted } from 'vue'
 import { useToast } from 'primevue/usetoast'
+import { notificationService } from '../services/notificationService'
+import { useAuthStore } from '../stores/auth'
 
 // Components
 import Button from 'primevue/button'
@@ -387,14 +389,15 @@ import Tag from 'primevue/tag'
 import Dialog from 'primevue/dialog'
 
 const toast = useToast()
+const authStore = useAuthStore()
 
 const showScheduleDialog = ref(false)
 const showMeetingDetails = ref(false)
 const showAdvancedFilters = ref(false)
 const scheduling = ref(false)
 const searchQuery = ref('')
-const selectedType = ref('all')
-const selectedStatus = ref('all')
+const selectedType = ref('All Types')
+const selectedStatus = ref('All Status')
 const selectedMeeting = ref(null)
 
 const newMeeting = reactive({
@@ -455,19 +458,19 @@ const meetings = ref([
 ])
 
 const meetingTypeOptions = [
-  { label: 'All Types', value: 'all' },
-  { label: 'IEP Review', value: 'IEP Review' },
-  { label: 'Progress Review', value: 'Progress Review' },
-  { label: 'Evaluation', value: 'Evaluation' },
-  { label: 'Transition Planning', value: 'Transition Planning' },
-  { label: 'Parent Conference', value: 'Parent Conference' }
+  'All Types',
+  'IEP Review',
+  'Progress Review',
+  'Evaluation',
+  'Transition Planning',
+  'Parent Conference'
 ]
 
 const statusOptions = [
-  { label: 'All Status', value: 'all' },
-  { label: 'Scheduled', value: 'scheduled' },
-  { label: 'Completed', value: 'completed' },
-  { label: 'Cancelled', value: 'cancelled' }
+  'All Status',
+  'Scheduled',
+  'Completed',
+  'Cancelled'
 ]
 
 const participantOptions = [
@@ -483,12 +486,12 @@ const participantOptions = [
 ]
 
 const reminderOptions = [
-  { label: 'No Reminder', value: 'none' },
-  { label: '15 minutes before', value: '15min' },
-  { label: '1 hour before', value: '1hour' },
-  { label: '2 hours before', value: '2hours' },
-  { label: '1 day before', value: '1day' },
-  { label: '1 week before', value: '1week' }
+  'No Reminder',
+  '15 minutes before',
+  '1 hour before',
+  '2 hours before',
+  '1 day before',
+  '1 week before'
 ]
 
 const filteredMeetings = computed(() => {
@@ -505,12 +508,12 @@ const filteredMeetings = computed(() => {
   }
 
   // Filter by type
-  if (selectedType.value !== 'all') {
+  if (selectedType.value !== 'All Types') {
     filtered = filtered.filter(meeting => meeting.type === selectedType.value)
   }
 
   // Filter by status
-  if (selectedStatus.value !== 'all') {
+  if (selectedStatus.value !== 'All Status') {
     filtered = filtered.filter(meeting => meeting.status === selectedStatus.value)
   }
 
@@ -587,10 +590,13 @@ const scheduleMeeting = async () => {
     
     meetings.value.unshift(meeting)
     
+    // Send notifications
+    await sendMeetingNotifications(meeting)
+    
     toast.add({
       severity: 'success',
       summary: 'Meeting Scheduled',
-      detail: `${meeting.title} has been scheduled for ${formatDate(meeting.date)}`,
+      detail: `${meeting.title} has been scheduled for ${formatDate(meeting.date)}. Notifications sent!`,
       life: 3000
     })
     
@@ -628,13 +634,88 @@ const joinMeeting = (meeting) => {
   })
 }
 
-const sendReminder = (meeting) => {
-  toast.add({
-    severity: 'success',
-    summary: 'Reminder Sent',
-    detail: `Reminder sent for ${meeting.title}`,
-    life: 2000
-  })
+const sendMeetingNotifications = async (meeting) => {
+  try {
+    const user = authStore.user
+    const student = { name: 'Alex Johnson' } // In real app, get from student data
+    
+    const meetingData = {
+      student,
+      meetingType: meeting.type,
+      date: meeting.date,
+      time: meeting.time,
+      location: meeting.location,
+      attendees: meeting.participants.map(p => ({
+        name: p.split(' (')[0],
+        role: p.split(' (')[1]?.replace(')', '') || 'Participant'
+      })),
+      agenda: meeting.description ? [meeting.description] : ['General discussion']
+    }
+    
+    const recipients = {
+      email: user?.email || 'demo@parent.com',
+      phone: user?.phone || '+1234567890'
+    }
+    
+    const results = await notificationService.sendMeetingNotification(meetingData, recipients)
+    
+    // Show notification results
+    if (results.email.success) {
+      console.log('✅ Email notification sent successfully')
+    } else if (results.email.error) {
+      console.warn('⚠️ Email notification failed:', results.email.error)
+    }
+    
+    if (results.sms.success) {
+      console.log('✅ SMS notification sent successfully')
+    } else if (results.sms.error) {
+      console.warn('⚠️ SMS notification failed:', results.sms.error)
+    }
+    
+  } catch (error) {
+    console.error('Failed to send notifications:', error)
+  }
+}
+
+const sendReminder = async (meeting) => {
+  try {
+    const user = authStore.user
+    const student = { name: 'Alex Johnson' } // In real app, get from student data
+    
+    const meetingData = {
+      student,
+      meetingType: meeting.type,
+      date: meeting.date,
+      time: meeting.time,
+      location: meeting.location,
+      attendees: meeting.participants.map(p => ({
+        name: p.split(' (')[0],
+        role: p.split(' (')[1]?.replace(')', '') || 'Participant'
+      })),
+      agenda: meeting.description ? [meeting.description] : ['General discussion']
+    }
+    
+    const recipients = {
+      email: user?.email || 'demo@parent.com',
+      phone: user?.phone || '+1234567890'
+    }
+    
+    await notificationService.sendMeetingReminder(meetingData, recipients)
+    
+    toast.add({
+      severity: 'success',
+      summary: 'Reminder Sent',
+      detail: `Reminder sent for ${meeting.title}`,
+      life: 2000
+    })
+  } catch (error) {
+    toast.add({
+      severity: 'error',
+      summary: 'Error',
+      detail: 'Failed to send reminder',
+      life: 3000
+    })
+  }
 }
 
 const cancelMeeting = (meeting) => {

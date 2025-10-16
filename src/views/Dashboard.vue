@@ -68,7 +68,7 @@
               label="View Details" 
               icon="pi pi-external-link" 
               class="p-button-text p-button-sm"
-              @click="$router.push('/progress')"
+              @click="$router.push('/student-progress')"
             />
           </div>
           

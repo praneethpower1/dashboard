@@ -19,6 +19,7 @@ import Resources from './views/Resources.vue'
 import Communication from './views/Communication.vue'
 import Documents from './views/Documents.vue'
 import Meetings from './views/Meetings.vue'
+import StudentProgress from './views/StudentProgress.vue'
 import Profile from './views/Profile.vue'
 import Login from './views/Login.vue'
 
@@ -31,6 +32,7 @@ const routes = [
   { path: '/communication', component: Communication, meta: { requiresAuth: true } },
   { path: '/documents', component: Documents, meta: { requiresAuth: true } },
   { path: '/meetings', component: Meetings, meta: { requiresAuth: true } },
+  { path: '/student-progress', component: StudentProgress, meta: { requiresAuth: true } },
   { path: '/profile', component: Profile, meta: { requiresAuth: true } }
 ]
 

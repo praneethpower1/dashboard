@@ -224,41 +224,13 @@ const signUpForm = reactive({
 })
 
 const roleOptions = [
-  { 
-    label: 'Parent/Guardian', 
-    value: 'parent',
-    description: 'Advocate for your child\'s IEP/504 needs'
-  },
-  { 
-    label: 'Teacher/Educator', 
-    value: 'educator',
-    description: 'Implement IEP/504 accommodations'
-  },
-  { 
-    label: 'Student', 
-    value: 'student',
-    description: 'Understand your accommodations'
-  },
-  { 
-    label: 'School Counselor', 
-    value: 'counselor',
-    description: 'Support IEP/504 process'
-  },
-  { 
-    label: 'Administrator', 
-    value: 'admin',
-    description: 'Oversee IEP/504 compliance'
-  },
-  { 
-    label: 'Tutor', 
-    value: 'tutor',
-    description: 'Provide additional support'
-  },
-  { 
-    label: 'Community Member', 
-    value: 'community',
-    description: 'Support families and students'
-  }
+  'Parent/Guardian',
+  'Teacher/Educator', 
+  'Student',
+  'School Counselor',
+  'Administrator',
+  'Tutor',
+  'Community Member'
 ]
 
 const handleLogin = async () => {

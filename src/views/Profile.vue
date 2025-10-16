@@ -91,8 +91,6 @@
                 :options="roleOptions"
                 class="w-full"
                 placeholder="Select your role"
-                optionLabel="label"
-                optionValue="value"
               />
               <div class="mt-2 p-3 bg-blue-50 border border-blue-200 rounded-lg">
                 <div class="flex items-start">
@@ -421,41 +419,13 @@ const privacy = reactive({
 })
 
 const roleOptions = [
-  { 
-    label: 'Parent/Guardian', 
-    value: 'parent',
-    description: 'Advocate for your child\'s IEP/504 needs and participate in meetings'
-  },
-  { 
-    label: 'Teacher/Educator', 
-    value: 'educator',
-    description: 'Implement IEP/504 accommodations and track student progress'
-  },
-  { 
-    label: 'Student', 
-    value: 'student',
-    description: 'Understand your accommodations and participate in your education plan'
-  },
-  { 
-    label: 'School Counselor', 
-    value: 'counselor',
-    description: 'Support students and families through the IEP/504 process'
-  },
-  { 
-    label: 'Administrator', 
-    value: 'admin',
-    description: 'Oversee IEP/504 compliance and school-wide special education services'
-  },
-  { 
-    label: 'Tutor', 
-    value: 'tutor',
-    description: 'Provide additional support aligned with IEP/504 accommodations'
-  },
-  { 
-    label: 'Community Member', 
-    value: 'community',
-    description: 'Support families and students in the community'
-  }
+  'Parent/Guardian',
+  'Teacher/Educator', 
+  'Student',
+  'School Counselor',
+  'Administrator',
+  'Tutor',
+  'Community Member'
 ]
 
 const retentionOptions = [
@@ -477,13 +447,20 @@ const formatDate = (date) => {
 }
 
 const getCurrentRoleLabel = () => {
-  const role = roleOptions.find(r => r.value === profileForm.role)
-  return role ? role.label : 'Parent/Guardian'
+  return profileForm.role || 'Parent/Guardian'
 }
 
 const getCurrentRoleDescription = () => {
-  const role = roleOptions.find(r => r.value === profileForm.role)
-  return role ? role.description : 'Advocate for your child\'s IEP/504 needs and participate in meetings'
+  const descriptions = {
+    'Parent/Guardian': 'Advocate for your child\'s IEP/504 needs and participate in meetings',
+    'Teacher/Educator': 'Implement IEP/504 accommodations and track student progress',
+    'Student': 'Understand your accommodations and participate in your education plan',
+    'School Counselor': 'Support students and families through the IEP/504 process',
+    'Administrator': 'Oversee IEP/504 compliance and school-wide special education services',
+    'Tutor': 'Provide additional support aligned with IEP/504 accommodations',
+    'Community Member': 'Support families and students in the community'
+  }
+  return descriptions[profileForm.role] || descriptions['Parent/Guardian']
 }
 
 const saveProfile = async () => {
@@ -609,11 +586,12 @@ const changeProfilePicture = () => {
 }
 
 onMounted(() => {
+  console.log('Profile component mounted')
   // Load user profile data
   if (user.value) {
     profileForm.name = user.value.name || ''
     profileForm.email = user.value.email || ''
-    profileForm.role = user.value.role || 'parent'
+    profileForm.role = user.value.role || 'Parent/Guardian'
   }
 })
 </script>

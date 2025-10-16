@@ -23,6 +23,7 @@ export const useResourceStore = defineStore('resources', () => {
   const error = ref(null)
   const searchQuery = ref('')
   const selectedCategory = ref('all')
+  const selectedAudience = ref('all')
 
   const filteredResources = computed(() => {
     let filtered = resources.value
@@ -31,6 +32,13 @@ export const useResourceStore = defineStore('resources', () => {
     if (selectedCategory.value !== 'all') {
       filtered = filtered.filter(resource => 
         resource.category === selectedCategory.value
+      )
+    }
+
+    // Filter by audience
+    if (selectedAudience.value !== 'all') {
+      filtered = filtered.filter(resource => 
+        resource.audience === selectedAudience.value || resource.audience === 'all'
       )
     }
 
@@ -176,6 +184,10 @@ export const useResourceStore = defineStore('resources', () => {
     selectedCategory.value = category
   }
 
+  const setSelectedAudience = (audience) => {
+    selectedAudience.value = audience
+  }
+
   // Parent-specific functions
   const generateMeetingQuestionsForChild = (childProfile) => {
     return generateMeetingQuestions(childProfile)
@@ -200,6 +212,7 @@ export const useResourceStore = defineStore('resources', () => {
     error,
     searchQuery,
     selectedCategory,
+    selectedAudience,
     filteredResources,
     fetchResources,
     addResource,
@@ -209,6 +222,7 @@ export const useResourceStore = defineStore('resources', () => {
     getRecommendedResources,
     setSearchQuery,
     setSelectedCategory,
+    setSelectedAudience,
     generateMeetingQuestionsForChild,
     analyzePlanDiscrepancies,
     getResourcesByPainPoint,
