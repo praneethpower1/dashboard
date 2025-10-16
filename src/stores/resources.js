@@ -14,7 +14,7 @@ import {
   serverTimestamp
 } from 'firebase/firestore'
 import { useAuthStore } from './auth'
-import { iepResources, resourceCategories, getRecommendedResources, searchResources } from '../data/iepResources.js'
+import { parentResources, parentCategories, generateMeetingQuestions, detectDiscrepancies } from '../data/parentResources.js'
 
 export const useResourceStore = defineStore('resources', () => {
   const resources = ref([])
@@ -51,9 +51,9 @@ export const useResourceStore = defineStore('resources', () => {
     try {
       loading.value = true
       
-      // Use demo resources from IEP data
-      resources.value = iepResources
-      categories.value = resourceCategories
+      // Use parent-focused resources
+      resources.value = parentResources
+      categories.value = parentCategories
       
       // If Firebase is configured, also fetch from database
       // This allows for dynamic resources while keeping the core IEP resources
@@ -121,27 +121,47 @@ export const useResourceStore = defineStore('resources', () => {
     return resources.value.filter(resource => resource.category === category)
   }
 
-  const getRecommendedResources = async (studentProfile) => {
+  const getRecommendedResources = async (userProfile) => {
     try {
       const authStore = useAuthStore()
       const userRole = authStore.user?.role || 'parent'
       
-      // Get recommended resources based on user role and student profile
-      let recommendations = getRecommendedResources(userRole, studentProfile)
+      // Get recommended resources based on user role and profile
+      let recommendations = parentResources.filter(resource => 
+        resource.audience === userRole || resource.audience === 'all'
+      )
       
-      // If student profile is provided, filter by relevant tags
-      if (studentProfile && studentProfile.challenges) {
-        const challenges = studentProfile.challenges || []
-        recommendations = recommendations.filter(resource => 
-          resource.tags.some(tag => 
-            challenges.some(challenge => 
-              tag.toLowerCase().includes(challenge.toLowerCase())
+      // If user profile is provided, filter by relevant criteria
+      if (userProfile) {
+        if (userProfile.gradeLevel) {
+          recommendations = recommendations.filter(resource => 
+            resource.gradeLevels.includes(userProfile.gradeLevel) || resource.gradeLevels.includes('all')
+          )
+        }
+        
+        if (userProfile.language) {
+          recommendations = recommendations.filter(resource => 
+            resource.languages.includes(userProfile.language)
+          )
+        }
+        
+        if (userProfile.interests) {
+          const interests = userProfile.interests || []
+          recommendations = recommendations.filter(resource => 
+            resource.tags.some(tag => 
+              interests.some(interest => 
+                tag.toLowerCase().includes(interest.toLowerCase())
+              )
             )
           )
-        )
+        }
       }
       
-      return recommendations
+      // Sort by priority
+      return recommendations.sort((a, b) => {
+        const priorityOrder = { 'high': 3, 'medium': 2, 'low': 1 }
+        return priorityOrder[b.priority] - priorityOrder[a.priority]
+      })
     } catch (err) {
       error.value = err.message
       return []
@@ -154,6 +174,23 @@ export const useResourceStore = defineStore('resources', () => {
 
   const setSelectedCategory = (category) => {
     selectedCategory.value = category
+  }
+
+  // Parent-specific functions
+  const generateMeetingQuestionsForChild = (childProfile) => {
+    return generateMeetingQuestions(childProfile)
+  }
+
+  const analyzePlanDiscrepancies = (plan) => {
+    return detectDiscrepancies(plan)
+  }
+
+  const getResourcesByPainPoint = (painPoint) => {
+    return resources.value.filter(resource => resource.painPoint === painPoint)
+  }
+
+  const getResourcesBySolution = (solution) => {
+    return resources.value.filter(resource => resource.solution === solution)
   }
 
   return {
@@ -171,6 +208,10 @@ export const useResourceStore = defineStore('resources', () => {
     getResourcesByCategory,
     getRecommendedResources,
     setSearchQuery,
-    setSelectedCategory
+    setSelectedCategory,
+    generateMeetingQuestionsForChild,
+    analyzePlanDiscrepancies,
+    getResourcesByPainPoint,
+    getResourcesBySolution
   }
 })

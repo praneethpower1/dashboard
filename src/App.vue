@@ -8,7 +8,7 @@
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex justify-between items-center h-16">
           <div class="flex items-center">
-            <h1 class="text-xl font-bold text-gray-900">IEP Resource Hub</h1>
+            <h1 class="text-xl font-bold text-gray-900">Education Resource Hub</h1>
           </div>
           
           <nav class="hidden md:flex space-x-8">
@@ -111,6 +111,9 @@
         </div>
       </div>
     </OverlayPanel>
+    
+    <!-- Parent Chatbot -->
+    <ParentChatbot v-if="isAuthenticated" />
   </div>
 </template>
 
@@ -119,6 +122,7 @@ import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from './stores/auth'
 import { useNotificationStore } from './stores/notifications'
+import ParentChatbot from './components/ParentChatbot.vue'
 
 // Components
 import Button from 'primevue/button'

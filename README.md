@@ -1,203 +1,175 @@
-# IEP Resource Hub - Parent Dashboard
+# 🎯 IEP/504 Parent Support Platform
 
-A comprehensive digital platform for IEP (Individualized Education Program) resource management and parent communication. This application provides a centralized hub for parents, educators, and students to access resources, track progress, and maintain effective communication.
+A comprehensive digital platform designed to support parents, educators, and students through the IEP (Individualized Education Program) and 504 plan processes. This platform addresses key pain points in special education advocacy and provides AI-powered assistance for better outcomes.
 
-## 🎯 Features
+## 🌟 **Key Features**
 
-### Core Functionality
-- **Parent Dashboard**: Overview of student progress, upcoming meetings, and quick actions
-- **Resource Management**: Curated IEP resources with AI-powered recommendations
-- **Communication System**: Direct messaging between parents and educators
-- **Document Repository**: Secure storage and management of IEP documents
-- **Progress Tracking**: Visual representation of student goals and achievements
+### **🤖 AI-Powered Chatbot**
+- **Real-time assistance** for IEP/504 questions
+- **Plain-language explanations** of complex terms
+- **Meeting preparation** guidance and question generation
+- **Discrepancy detection** in IEP/504 plans
+- **Emotional support** and stress management
 
-### Resource Categories
-- **General Guidance**: IEP process overview, rights, and timelines
-- **Assessment & Eligibility**: Evaluation processes and documentation
-- **Goal Setting & Progress**: SMART goals and tracking tools
-- **Parent Advocacy**: Communication templates and procedural safeguards
-- **Assistive Technology**: Tools and accommodations
-- **Transition Planning**: High school to college/career resources
+### **📚 Parent-Focused Resources**
+- **General Reference** - IEP vs 504 guides, parent rights
+- **Meeting Preparation** - Step-by-step meeting guides
+- **Assessment & Evaluation** - Understanding evaluations and eligibility
+- **Accommodations & Supports** - Available services and modifications
+- **Templates & Tools** - Sample forms and reference materials
 
-### AI-Enhanced Features
-- **Smart Recommendations**: AI-powered resource suggestions based on student profile
-- **Auto-Summarization**: Brief overviews of lengthy IEP reports
-- **Intelligent Search**: Semantic search across all resources and documents
+### **👥 Clear Role-Based Access**
+- **Parent/Guardian** - Advocate for child's IEP/504 needs
+- **Teacher/Educator** - Implement accommodations and track progress
+- **Student** - Understand accommodations and participate in education plan
+- **School Counselor** - Support students and families through the process
+- **Administrator** - Oversee IEP/504 compliance and services
+- **Tutor** - Provide additional support aligned with accommodations
+- **Community Member** - Support families and students in the community
 
-## 🛠️ Tech Stack
+## 🎯 **Parent Pain Points Addressed**
 
-### Frontend
-- **Vue.js 3** - Progressive JavaScript framework
-- **PrimeVue** - UI component library
-- **TailwindCSS** - Utility-first CSS framework
-- **Vite** - Fast build tool and dev server
+### **1. Complexity & Jargon**
+**Solution:** AI chatbot provides real-time plain-language explanations with "translate this" feature for any IEP goal or service.
 
-### Backend & Database
-- **Firebase Firestore** - NoSQL database for real-time data
-- **Firebase Authentication** - User authentication and authorization
-- **Firebase Storage** - File storage for documents
-- **ChromaDB** - Vector database for AI features
+### **2. Advocacy Burden**
+**Solution:** Automatic discrepancy detection in plans and generated questions for meetings based on child's specific needs.
 
-### AI & Search
-- **OpenAI GPT** - Language model for AI assistance
-- **Google Gemini** - Alternative AI model
-- **ChromaDB** - Vector similarity search
+### **3. Emotional Stress**
+**Solution:** Emotional support check-ins, conversation starters with teachers, and stress management resources.
 
-## 🚀 Getting Started
+### **4. Implementation Challenges**
+**Solution:** Progress tracking tools, implementation monitoring, and automated reminders for meetings and reviews.
 
-### Prerequisites
-- Node.js 16+ 
-- npm or yarn
-- Firebase project setup
+## 🚀 **Quick Start**
 
-### Installation
-
-1. **Clone the repository**
-   ```bash
-   git clone <repository-url>
-   cd dashboard
-   ```
-
-2. **Install dependencies**
-   ```bash
-   npm install
-   ```
-
-3. **Configure Firebase**
-   - Create a Firebase project at [Firebase Console](https://console.firebase.google.com)
-   - Enable Authentication, Firestore, and Storage
-   - Copy your Firebase config to `src/stores/auth.js`
-
-4. **Start development server**
-   ```bash
-   npm run dev
-   ```
-
-5. **Build for production**
-   ```bash
-   npm run build
-   ```
-
-## 📁 Project Structure
-
-```
-dashboard/
-├── src/
-│   ├── components/          # Reusable Vue components
-│   ├── views/              # Page components
-│   │   ├── Dashboard.vue    # Main dashboard
-│   │   ├── Resources.vue    # Resource management
-│   │   ├── Communication.vue # Messaging system
-│   │   ├── Documents.vue   # Document management
-│   │   ├── Profile.vue     # User profile
-│   │   └── Login.vue       # Authentication
-│   ├── stores/             # Pinia state management
-│   │   ├── auth.js         # Authentication store
-│   │   ├── resources.js     # Resource management
-│   │   └── notifications.js # Notification system
-│   ├── App.vue            # Main application component
-│   ├── main.js            # Application entry point
-│   └── style.css          # Global styles
-├── public/                # Static assets
-├── package.json           # Dependencies and scripts
-├── vite.config.js        # Vite configuration
-├── tailwind.config.js    # TailwindCSS configuration
-└── README.md             # Project documentation
+### **1. Installation**
+```bash
+npm install
+npm run dev
 ```
 
-## 🔧 Configuration
+### **2. Access the Platform**
+- Open browser to `http://localhost:5173`
+- Login with demo credentials (see below)
+- Explore the parent dashboard and AI chatbot
 
-### Firebase Setup
-1. Create a new Firebase project
-2. Enable the following services:
-   - Authentication (Email/Password)
-   - Firestore Database
-   - Storage
-3. Update the Firebase configuration in `src/stores/auth.js`
+### **3. Demo Credentials**
+- **Parent/Guardian:** demo@parent.com / demo123
+- **Teacher/Educator:** teacher@school.edu / demo123
+- **Student:** alex@student.com / demo123
+- **School Counselor:** counselor@school.edu / demo123
+- **Administrator:** admin@school.edu / demo123
 
-### Database Schema
-The application uses the following Firestore collections:
-- `users` - User profiles and authentication data
-- `resources` - IEP resources and materials
-- `notifications` - User notifications
-- `conversations` - Communication threads
-- `documents` - File metadata and storage references
-- `students` - Student profiles and IEP data
+## 📋 **Resource Categories**
 
-## 🎨 UI Components
+### **General Reference (4 resources)**
+- Understanding IEP vs 504 Plans
+- Complete IEP Guide for Parents
+- Section 504 Parent Guide
+- 504 Resource Guide
 
-The application uses PrimeVue components with TailwindCSS for styling:
-- **Cards**: Information containers with consistent styling
-- **Buttons**: Primary, secondary, and text button variants
-- **Forms**: Input fields, dropdowns, and validation
-- **Data Display**: Tables, lists, and progress indicators
-- **Navigation**: Responsive header and sidebar navigation
+### **Meeting Preparation (2 resources)**
+- IEP Meeting Preparation Guide
+- IEP Team Participants Guide
 
-## 🔐 Authentication & Authorization
+### **Assessment & Evaluation (3 resources)**
+- Initial Evaluation & Eligibility
+- Commonly Used IEP Terms
+- Continued Eligibility & Revaluation
 
-### User Roles
-- **Parent**: Access to child's IEP data, communication, and resources
-- **Educator**: Access to student progress, communication, and resource management
-- **Student**: Access to personal progress and accommodations
-- **Administrator**: Full system access and user management
+### **Accommodations & Supports (1 resource)**
+- Instructional & Testing Accommodations Overview
 
-### Security Features
-- Role-based access control
-- Secure document storage
-- Encrypted communication
-- Privacy settings and data retention policies
+### **Templates & Tools (2 resources)**
+- 504 Plan Template (Reference)
+- Maryland IEP Form Template
 
-## 📱 Responsive Design
+## 🛠️ **Technology Stack**
 
-The application is fully responsive and optimized for:
-- Desktop computers (1024px+)
-- Tablets (768px - 1023px)
-- Mobile devices (320px - 767px)
+- **Frontend:** Vue.js 3, PrimeVue, TailwindCSS
+- **State Management:** Pinia
+- **Routing:** Vue Router
+- **AI Integration:** Smart chatbot with context-aware responses
+- **Authentication:** Role-based access control
+- **Database:** Firebase (optional) with demo mode
 
-## 🚀 Deployment
+## 🎯 **User Journey**
 
-### Vercel (Recommended)
-1. Connect your GitHub repository to Vercel
-2. Configure environment variables
-3. Deploy automatically on push to main branch
+### **For Parents:**
+1. **Sign up** and select Parent/Guardian role
+2. **Add child information** and current IEP/504 status
+3. **Use AI chatbot** to ask questions about processes
+4. **Prepare for meetings** using generated questions
+5. **Track progress** and monitor implementation
+6. **Access resources** for specific challenges
 
-### Firebase Hosting
-1. Install Firebase CLI: `npm install -g firebase-tools`
-2. Login: `firebase login`
-3. Initialize: `firebase init hosting`
-4. Build: `npm run build`
-5. Deploy: `firebase deploy`
+### **For Educators:**
+1. **Sign up** and select Teacher/Educator role
+2. **Access implementation guides** for accommodations
+3. **Use chatbot** for quick questions about supports
+4. **Track student progress** and update goals
+5. **Communicate with parents** using templates
 
-## 🤝 Contributing
+## 🔧 **Key Components**
 
-1. Fork the repository
-2. Create a feature branch: `git checkout -b feature-name`
-3. Commit changes: `git commit -m 'Add feature'`
-4. Push to branch: `git push origin feature-name`
-5. Submit a pull request
+### **Dashboard**
+- IEP/504 progress tracking
+- Meeting reminders and scheduling
+- Document management
+- Quick actions and AI assistant access
 
-## 📄 License
+### **AI Chatbot**
+- Floating chat button always available
+- Context-aware responses for IEP/504 questions
+- Meeting preparation assistance
+- Emotional support and stress management
 
-This project is licensed under the MIT License - see the LICENSE file for details.
+### **Resources**
+- Categorized library of parent-focused materials
+- PDF viewing and download capabilities
+- Search and filtering by category
+- Pain point mapping to solutions
 
-## 🆘 Support
+### **Profile Management**
+- Clear role selection with descriptions
+- IEP/504 specific role information
+- Notification preferences
+- Account management tools
 
-For support and questions:
-- Create an issue in the GitHub repository
-- Contact the development team
-- Check the documentation wiki
+## 📊 **Success Metrics**
 
-## 🔮 Future Enhancements
+- **Parent engagement** with resources and chatbot
+- **Meeting preparation** effectiveness
+- **Stress reduction** through support features
+- **Implementation monitoring** and follow-through
+- **Communication improvement** between parents and educators
 
-- **Mobile App**: Native iOS and Android applications
-- **Advanced Analytics**: Detailed progress tracking and insights
-- **Integration**: Connect with school management systems
-- **Multilingual Support**: Multiple language support
-- **Voice Features**: Voice-to-text and accessibility features
-- **Calendar Integration**: Sync with Google Calendar and Outlook
-- **Video Conferencing**: Built-in video calls for IEP meetings
+## 🌟 **Future Enhancements**
 
----
+- **Document upload** and analysis
+- **Meeting recording** and transcription
+- **Multi-language support** for diverse families
+- **Mobile app** for on-the-go access
+- **Integration with school systems** for real-time data
+- **Community features** for parent networking
 
-Built with ❤️ for the special education community
+## 📝 **Development Notes**
 
+- **Demo Mode:** Platform runs without Firebase setup
+- **Sensitive Data:** Real student samples removed for privacy
+- **Maryland Focus:** Uses Maryland IEP templates and processes
+- **Accessibility:** Designed for all abilities and devices
+- **Responsive:** Works on mobile, tablet, and desktop
+
+## 🎉 **Platform Impact**
+
+This platform transforms the IEP/504 experience by:
+- ✅ **Reducing complexity** through AI-powered explanations
+- ✅ **Supporting advocacy** with automated tools and guidance
+- ✅ **Managing stress** through emotional support features
+- ✅ **Improving implementation** with tracking and monitoring
+- ✅ **Enhancing communication** between all stakeholders
+- ✅ **Providing resources** tailored to specific needs
+
+**Ready to support parents, educators, and students through their IEP/504 journey with confidence and clarity!** 🎯🚀✨

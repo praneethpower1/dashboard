@@ -6,6 +6,8 @@ export const demoUsers = [
     name: 'Sarah Johnson',
     role: 'parent',
     studentId: 'student-1',
+    language: 'en',
+    gradeLevel: 'all',
     createdAt: new Date().toISOString()
   },
   {
@@ -13,6 +15,8 @@ export const demoUsers = [
     email: 'teacher@school.edu',
     name: 'Ms. Sarah Johnson',
     role: 'educator',
+    language: 'en',
+    gradeLevel: 'elementary',
     createdAt: new Date().toISOString()
   },
   {
@@ -21,6 +25,26 @@ export const demoUsers = [
     name: 'Alex Johnson',
     role: 'student',
     parentId: 'demo-parent-1',
+    language: 'en',
+    gradeLevel: 'elementary',
+    createdAt: new Date().toISOString()
+  },
+  {
+    uid: 'demo-counselor-1',
+    email: 'counselor@school.edu',
+    name: 'Dr. Michael Chen',
+    role: 'counselor',
+    language: 'en',
+    gradeLevel: 'all',
+    createdAt: new Date().toISOString()
+  },
+  {
+    uid: 'demo-admin-1',
+    email: 'admin@school.edu',
+    name: 'Ms. Lisa Brown',
+    role: 'admin',
+    language: 'en',
+    gradeLevel: 'all',
     createdAt: new Date().toISOString()
   }
 ]

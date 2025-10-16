@@ -1,7 +1,7 @@
 {
-  "name": "iep-resource-hub",
+  "name": "education-resource-hub",
   "version": "1.0.0",
-  "description": "IEP Resource Hub with Parent Dashboard",
+  "description": "Universal Education Resource Hub - Supporting students, parents, and educators worldwide",
   "scripts": {
     "dev": "vite",
     "build": "vite build",

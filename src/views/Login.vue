@@ -6,10 +6,10 @@
           <i class="pi pi-graduation-cap text-primary-600 text-xl"></i>
         </div>
         <h2 class="mt-6 text-center text-3xl font-extrabold text-gray-900">
-          IEP Resource Hub
+          Education Resource Hub
         </h2>
         <p class="mt-2 text-center text-sm text-gray-600">
-          Sign in to access your dashboard
+          Universal learning platform for students, parents, and educators
         </p>
       </div>
       
@@ -78,11 +78,20 @@
 
         <!-- Demo Credentials -->
         <div class="mt-6 p-4 bg-blue-50 border border-blue-200 rounded-lg">
-          <h3 class="text-sm font-medium text-blue-900 mb-2">Demo Credentials</h3>
+          <h3 class="text-sm font-medium text-blue-900 mb-2">
+            <i class="pi pi-users mr-1"></i>
+            IEP/504 Demo Access
+          </h3>
           <div class="text-xs text-blue-700 space-y-1">
-            <p><strong>Parent:</strong> demo@parent.com / demo123</p>
-            <p><strong>Educator:</strong> teacher@school.edu / demo123</p>
+            <p><strong>Parent/Guardian:</strong> demo@parent.com / demo123</p>
+            <p><strong>Teacher/Educator:</strong> teacher@school.edu / demo123</p>
             <p><strong>Student:</strong> alex@student.com / demo123</p>
+            <p><strong>School Counselor:</strong> counselor@school.edu / demo123</p>
+            <p><strong>Administrator:</strong> admin@school.edu / demo123</p>
+          </div>
+          <div class="mt-2 text-xs text-blue-600">
+            <i class="pi pi-info-circle mr-1"></i>
+            Each role has access to relevant IEP/504 resources and features
           </div>
         </div>
 
@@ -215,10 +224,41 @@ const signUpForm = reactive({
 })
 
 const roleOptions = [
-  { label: 'Parent', value: 'parent' },
-  { label: 'Educator', value: 'educator' },
-  { label: 'Student', value: 'student' },
-  { label: 'Administrator', value: 'admin' }
+  { 
+    label: 'Parent/Guardian', 
+    value: 'parent',
+    description: 'Advocate for your child\'s IEP/504 needs'
+  },
+  { 
+    label: 'Teacher/Educator', 
+    value: 'educator',
+    description: 'Implement IEP/504 accommodations'
+  },
+  { 
+    label: 'Student', 
+    value: 'student',
+    description: 'Understand your accommodations'
+  },
+  { 
+    label: 'School Counselor', 
+    value: 'counselor',
+    description: 'Support IEP/504 process'
+  },
+  { 
+    label: 'Administrator', 
+    value: 'admin',
+    description: 'Oversee IEP/504 compliance'
+  },
+  { 
+    label: 'Tutor', 
+    value: 'tutor',
+    description: 'Provide additional support'
+  },
+  { 
+    label: 'Community Member', 
+    value: 'community',
+    description: 'Support families and students'
+  }
 ]
 
 const handleLogin = async () => {

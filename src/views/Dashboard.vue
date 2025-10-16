@@ -3,7 +3,7 @@
     <!-- Welcome Section -->
     <div class="bg-gradient-to-r from-primary-600 to-primary-700 rounded-lg p-6 text-white">
       <h1 class="text-2xl font-bold mb-2">Welcome back, {{ user?.name || 'Parent' }}!</h1>
-      <p class="text-primary-100">Here's what's happening with your child's IEP progress.</p>
+      <p class="text-primary-100">Here's what's happening with your child's IEP/504 plan and progress.</p>
     </div>
 
     <!-- Quick Stats -->
@@ -14,7 +14,7 @@
             <i class="pi pi-check-circle text-xl"></i>
           </div>
           <div class="ml-4">
-            <p class="text-sm font-medium text-gray-600">Goals Met</p>
+            <p class="text-sm font-medium text-gray-600">IEP Goals Met</p>
             <p class="text-2xl font-bold text-gray-900">{{ stats.goalsMet }}</p>
           </div>
         </div>
@@ -26,7 +26,7 @@
             <i class="pi pi-calendar text-xl"></i>
           </div>
           <div class="ml-4">
-            <p class="text-sm font-medium text-gray-600">Upcoming Meetings</p>
+            <p class="text-sm font-medium text-gray-600">IEP/504 Meetings</p>
             <p class="text-2xl font-bold text-gray-900">{{ stats.upcomingMeetings }}</p>
           </div>
         </div>
@@ -38,7 +38,7 @@
             <i class="pi pi-file text-xl"></i>
           </div>
           <div class="ml-4">
-            <p class="text-sm font-medium text-gray-600">Documents</p>
+            <p class="text-sm font-medium text-gray-600">IEP/504 Documents</p>
             <p class="text-2xl font-bold text-gray-900">{{ stats.documents }}</p>
           </div>
         </div>
@@ -50,7 +50,7 @@
             <i class="pi pi-comments text-xl"></i>
           </div>
           <div class="ml-4">
-            <p class="text-sm font-medium text-gray-600">Messages</p>
+            <p class="text-sm font-medium text-gray-600">Teacher Messages</p>
             <p class="text-2xl font-bold text-gray-900">{{ stats.messages }}</p>
           </div>
         </div>
@@ -63,7 +63,7 @@
       <div class="lg:col-span-2">
         <div class="card">
           <div class="flex items-center justify-between mb-6">
-            <h2 class="text-lg font-semibold text-gray-900">Student Progress</h2>
+            <h2 class="text-lg font-semibold text-gray-900">IEP/504 Progress</h2>
             <Button 
               label="View Details" 
               icon="pi pi-external-link" 
@@ -146,26 +146,26 @@
       <h2 class="text-lg font-semibold text-gray-900 mb-4">Quick Actions</h2>
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         <Button 
-          label="Schedule Meeting" 
+          label="Schedule IEP Meeting" 
           icon="pi pi-calendar-plus" 
           class="p-button-outlined w-full"
           @click="scheduleMeeting"
         />
         <Button 
-          label="Upload Document" 
+          label="Upload IEP Document" 
           icon="pi pi-upload" 
           class="p-button-outlined w-full"
           @click="$router.push('/documents')"
         />
         <Button 
-          label="Message Teacher" 
-          icon="pi pi-send" 
+          label="Ask AI Assistant" 
+          icon="pi pi-robot" 
           class="p-button-outlined w-full"
-          @click="$router.push('/communication')"
+          @click="openChatbot"
         />
         <Button 
-          label="Find Resources" 
-          icon="pi pi-search" 
+          label="IEP/504 Resources" 
+          icon="pi pi-book" 
           class="p-button-outlined w-full"
           @click="$router.push('/resources')"
         />
@@ -305,6 +305,12 @@ const formatDate = (date) => {
 const scheduleMeeting = () => {
   // Navigate to meetings page
   router.push('/meetings')
+}
+
+const openChatbot = () => {
+  // This will be handled by the chatbot component
+  // The chatbot is always available via the floating button
+  console.log('Chatbot should be opened via the floating button')
 }
 
 const addStudent = async () => {

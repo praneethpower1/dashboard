@@ -31,11 +31,16 @@
         <div class="flex-1">
           <h2 class="text-xl font-semibold text-gray-900">{{ user?.name || 'User' }}</h2>
           <p class="text-gray-600">{{ user?.email || 'user@example.com' }}</p>
-          <Tag 
-            :value="user?.role || 'Parent'" 
-            severity="info" 
-            class="mt-2"
-          />
+          <div class="mt-2">
+            <Tag 
+              :value="getCurrentRoleLabel()" 
+              severity="info" 
+              class="mr-2"
+            />
+            <span class="text-xs text-gray-500 bg-gray-100 px-2 py-1 rounded">
+              IEP/504 {{ getCurrentRoleLabel().split('/')[0] }}
+            </span>
+          </div>
         </div>
         <div class="text-right">
           <p class="text-sm text-gray-500">Member since</p>
@@ -77,13 +82,27 @@
               />
             </div>
             <div>
-              <label class="block text-sm font-medium text-gray-700 mb-2">Role</label>
+              <label class="block text-sm font-medium text-gray-700 mb-2">
+                <i class="pi pi-user mr-1"></i>
+                Your Role in IEP/504 Process
+              </label>
               <Dropdown 
                 v-model="profileForm.role" 
                 :options="roleOptions"
                 class="w-full"
                 placeholder="Select your role"
+                optionLabel="label"
+                optionValue="value"
               />
+              <div class="mt-2 p-3 bg-blue-50 border border-blue-200 rounded-lg">
+                <div class="flex items-start">
+                  <i class="pi pi-info-circle text-blue-600 mt-0.5 mr-2"></i>
+                  <div class="text-sm text-blue-800">
+                    <p class="font-medium mb-1">Current Role: {{ getCurrentRoleLabel() }}</p>
+                    <p class="text-xs">{{ getCurrentRoleDescription() }}</p>
+                  </div>
+                </div>
+              </div>
             </div>
             <div class="md:col-span-2">
               <label class="block text-sm font-medium text-gray-700 mb-2">Address</label>
@@ -402,10 +421,41 @@ const privacy = reactive({
 })
 
 const roleOptions = [
-  { label: 'Parent', value: 'parent' },
-  { label: 'Educator', value: 'educator' },
-  { label: 'Student', value: 'student' },
-  { label: 'Administrator', value: 'admin' }
+  { 
+    label: 'Parent/Guardian', 
+    value: 'parent',
+    description: 'Advocate for your child\'s IEP/504 needs and participate in meetings'
+  },
+  { 
+    label: 'Teacher/Educator', 
+    value: 'educator',
+    description: 'Implement IEP/504 accommodations and track student progress'
+  },
+  { 
+    label: 'Student', 
+    value: 'student',
+    description: 'Understand your accommodations and participate in your education plan'
+  },
+  { 
+    label: 'School Counselor', 
+    value: 'counselor',
+    description: 'Support students and families through the IEP/504 process'
+  },
+  { 
+    label: 'Administrator', 
+    value: 'admin',
+    description: 'Oversee IEP/504 compliance and school-wide special education services'
+  },
+  { 
+    label: 'Tutor', 
+    value: 'tutor',
+    description: 'Provide additional support aligned with IEP/504 accommodations'
+  },
+  { 
+    label: 'Community Member', 
+    value: 'community',
+    description: 'Support families and students in the community'
+  }
 ]
 
 const retentionOptions = [
@@ -424,6 +474,16 @@ const stats = ref({
 
 const formatDate = (date) => {
   return new Date(date).toLocaleDateString()
+}
+
+const getCurrentRoleLabel = () => {
+  const role = roleOptions.find(r => r.value === profileForm.role)
+  return role ? role.label : 'Parent/Guardian'
+}
+
+const getCurrentRoleDescription = () => {
+  const role = roleOptions.find(r => r.value === profileForm.role)
+  return role ? role.description : 'Advocate for your child\'s IEP/504 needs and participate in meetings'
 }
 
 const saveProfile = async () => {
