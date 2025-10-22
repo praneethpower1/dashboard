@@ -62,5 +62,26 @@ app.use(PrimeVue)
 app.use(ToastService)
 app.use(ConfirmationService)
 
-app.mount('#app')
+// Safari compatibility fix with error handling
+try {
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => {
+      app.mount('#app')
+    })
+  } else {
+    app.mount('#app')
+  }
+} catch (error) {
+  console.error('Vue app mounting error:', error)
+  // Fallback: show error message
+  document.getElementById('app').innerHTML = `
+    <div style="display: flex; justify-content: center; align-items: center; height: 100vh; font-family: system-ui; text-align: center;">
+      <div>
+        <h2>Education Resource Hub</h2>
+        <p>Loading error. Please refresh the page.</p>
+        <button onclick="window.location.reload()" style="padding: 10px 20px; margin-top: 10px;">Refresh</button>
+      </div>
+    </div>
+  `
+}
 

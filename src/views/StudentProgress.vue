@@ -1,575 +1,354 @@
 <template>
   <div class="space-y-6">
     <!-- Header -->
-    <div class="flex items-center justify-between">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between">
       <div>
-        <h1 class="text-2xl font-bold text-gray-900">Student Progress</h1>
-        <p class="text-gray-600">Track IEP/504 goals and accommodations</p>
+        <h1 class="text-2xl font-bold text-gray-900">IEP/504 Progress Details</h1>
+        <p class="text-gray-600">Track your child's educational progress and goal achievements</p>
       </div>
       <Button 
-        label="Back to Dashboard" 
-        icon="pi pi-arrow-left" 
-        class="p-button-outlined"
-        @click="$router.push('/dashboard')"
+        label="Export Report" 
+        icon="pi pi-download" 
+        severity="secondary"
+        class="mt-4 sm:mt-0"
       />
     </div>
 
-    <!-- Student Selection -->
+    <!-- Student Information Card -->
     <div class="card">
-      <div class="flex items-center justify-between mb-4">
-        <h2 class="text-lg font-semibold text-gray-900">Select Student</h2>
-        <Button 
-          label="Add Student" 
-          icon="pi pi-plus" 
-          class="p-button-sm"
-          @click="showAddStudentDialog = true"
+      <div class="flex items-center space-x-4 mb-6">
+        <Avatar 
+          :label="studentInfo.name.charAt(0)" 
+          size="large" 
+          class="bg-primary-100 text-primary-600"
         />
+        <div>
+          <h2 class="text-xl font-semibold text-gray-900">{{ studentInfo.name }}</h2>
+          <p class="text-gray-600">{{ studentInfo.grade }} • {{ studentInfo.school }}</p>
+          <p class="text-sm text-gray-500">Plan Type: {{ studentInfo.planType }}</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Progress Overview -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+      <div class="card">
+        <div class="flex items-center">
+          <div class="p-3 bg-green-100 rounded-lg">
+            <i class="pi pi-check-circle text-green-600 text-xl"></i>
+          </div>
+          <div class="ml-4">
+            <p class="text-sm font-medium text-gray-600">Goals Achieved</p>
+            <p class="text-2xl font-bold text-gray-900">{{ progressStats.achieved }}</p>
+          </div>
+        </div>
       </div>
       
-      <div v-if="students.length === 0" class="text-center py-8">
-        <i class="pi pi-user text-4xl text-gray-300 mb-4"></i>
-        <p class="text-gray-500 mb-4">No students found. Add a student to track progress.</p>
-        <Button 
-          label="Add Student" 
-          @click="showAddStudentDialog = true"
-        />
+      <div class="card">
+        <div class="flex items-center">
+          <div class="p-3 bg-blue-100 rounded-lg">
+            <i class="pi pi-clock text-blue-600 text-xl"></i>
+          </div>
+          <div class="ml-4">
+            <p class="text-sm font-medium text-gray-600">In Progress</p>
+            <p class="text-2xl font-bold text-gray-900">{{ progressStats.inProgress }}</p>
+          </div>
+        </div>
       </div>
       
-      <div v-else class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        <div 
-          v-for="student in students" 
-          :key="student.id"
-          :class="['p-4 border rounded-lg cursor-pointer transition-all', 
-                   selectedStudent?.id === student.id ? 'border-primary-500 bg-primary-50' : 'border-gray-200 hover:border-gray-300']"
-          @click="selectStudent(student)"
-        >
-          <div class="flex items-center space-x-3">
-            <Avatar 
-              :label="student.name.charAt(0)" 
-              size="large"
-              class="bg-primary-600 text-white"
-            />
+      <div class="card">
+        <div class="flex items-center">
+          <div class="p-3 bg-yellow-100 rounded-lg">
+            <i class="pi pi-exclamation-triangle text-yellow-600 text-xl"></i>
+          </div>
+          <div class="ml-4">
+            <p class="text-sm font-medium text-gray-600">Needs Attention</p>
+            <p class="text-2xl font-bold text-gray-900">{{ progressStats.needsAttention }}</p>
+          </div>
+        </div>
+      </div>
+      
+      <div class="card">
+        <div class="flex items-center">
+          <div class="p-3 bg-purple-100 rounded-lg">
+            <i class="pi pi-percentage text-purple-600 text-xl"></i>
+          </div>
+          <div class="ml-4">
+            <p class="text-sm font-medium text-gray-600">Overall Progress</p>
+            <p class="text-2xl font-bold text-gray-900">{{ progressStats.overallProgress }}%</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- IEP/504 Goals and Progress -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <!-- Academic Goals -->
+      <div class="card">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-lg font-semibold text-gray-900">Academic Goals</h3>
+          <Tag value="3 Goals" severity="info" />
+        </div>
+        
+        <div class="space-y-4">
+          <div v-for="goal in academicGoals" :key="goal.id" class="border-l-4 border-blue-500 pl-4">
+            <div class="flex items-center justify-between mb-2">
+              <h4 class="font-medium text-gray-900">{{ goal.title }}</h4>
+              <Tag :value="goal.status" :severity="getStatusSeverity(goal.status)" />
+            </div>
+            <p class="text-sm text-gray-600 mb-2">{{ goal.description }}</p>
+            <div class="flex items-center space-x-2">
+              <ProgressBar :value="goal.progress" :showValue="false" class="flex-1" />
+              <span class="text-sm font-medium text-gray-700">{{ goal.progress }}%</span>
+            </div>
+            <p class="text-xs text-gray-500 mt-1">Last updated: {{ goal.lastUpdated }}</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Behavioral Goals -->
+      <div class="card">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-lg font-semibold text-gray-900">Behavioral Goals</h3>
+          <Tag value="2 Goals" severity="success" />
+        </div>
+        
+        <div class="space-y-4">
+          <div v-for="goal in behavioralGoals" :key="goal.id" class="border-l-4 border-green-500 pl-4">
+            <div class="flex items-center justify-between mb-2">
+              <h4 class="font-medium text-gray-900">{{ goal.title }}</h4>
+              <Tag :value="goal.status" :severity="getStatusSeverity(goal.status)" />
+            </div>
+            <p class="text-sm text-gray-600 mb-2">{{ goal.description }}</p>
+            <div class="flex items-center space-x-2">
+              <ProgressBar :value="goal.progress" :showValue="false" class="flex-1" />
+              <span class="text-sm font-medium text-gray-700">{{ goal.progress }}%</span>
+            </div>
+            <p class="text-xs text-gray-500 mt-1">Last updated: {{ goal.lastUpdated }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Accommodations and Services -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <!-- Current Accommodations -->
+      <div class="card">
+        <h3 class="text-lg font-semibold text-gray-900 mb-4">Current Accommodations</h3>
+        <div class="space-y-3">
+          <div v-for="accommodation in accommodations" :key="accommodation.id" 
+               class="flex items-center space-x-3 p-3 bg-gray-50 rounded-lg">
+            <i :class="accommodation.icon" class="text-primary-600"></i>
             <div class="flex-1">
-              <h3 class="font-medium text-gray-900">{{ student.name }}</h3>
-              <p class="text-sm text-gray-600">{{ student.grade }} • {{ student.school }}</p>
-              <Tag 
-                :value="student.planType" 
-                :severity="student.planType === 'IEP' ? 'info' : 'success'"
-                class="mt-1"
-              />
+              <p class="font-medium text-gray-900">{{ accommodation.name }}</p>
+              <p class="text-sm text-gray-600">{{ accommodation.description }}</p>
             </div>
+            <Tag :value="accommodation.status" :severity="accommodation.status === 'Active' ? 'success' : 'warning'" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Support Services -->
+      <div class="card">
+        <h3 class="text-lg font-semibold text-gray-900 mb-4">Support Services</h3>
+        <div class="space-y-3">
+          <div v-for="service in supportServices" :key="service.id" 
+               class="flex items-center space-x-3 p-3 bg-gray-50 rounded-lg">
+            <i :class="service.icon" class="text-primary-600"></i>
+            <div class="flex-1">
+              <p class="font-medium text-gray-900">{{ service.name }}</p>
+              <p class="text-sm text-gray-600">{{ service.frequency }}</p>
+            </div>
+            <Tag :value="service.provider" severity="info" />
           </div>
         </div>
       </div>
     </div>
 
-    <!-- Student Details -->
-    <div v-if="selectedStudent" class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-      <!-- Student Information -->
-      <div class="lg:col-span-1">
-        <div class="card">
-          <h3 class="text-lg font-semibold text-gray-900 mb-4">Student Information</h3>
-          <div class="space-y-4">
-            <div>
-              <label class="text-sm font-medium text-gray-700">Name</label>
-              <p class="text-gray-900">{{ selectedStudent.name }}</p>
-            </div>
-            <div>
-              <label class="text-sm font-medium text-gray-700">Grade</label>
-              <p class="text-gray-900">{{ selectedStudent.grade }}</p>
-            </div>
-            <div>
-              <label class="text-sm font-medium text-gray-700">School</label>
-              <p class="text-gray-900">{{ selectedStudent.school }}</p>
-            </div>
-            <div>
-              <label class="text-sm font-medium text-gray-700">Plan Type</label>
-              <Tag 
-                :value="selectedStudent.planType" 
-                :severity="selectedStudent.planType === 'IEP' ? 'info' : 'success'"
-              />
-            </div>
-            <div>
-              <label class="text-sm font-medium text-gray-700">Plan Date</label>
-              <p class="text-gray-900">{{ formatDate(selectedStudent.planDate) }}</p>
-            </div>
-            <div>
-              <label class="text-sm font-medium text-gray-700">Next Review</label>
-              <p class="text-gray-900">{{ formatDate(selectedStudent.nextReview) }}</p>
-            </div>
-          </div>
-        </div>
-
-        <!-- Quick Actions -->
-        <div class="card mt-6">
-          <h3 class="text-lg font-semibold text-gray-900 mb-4">Quick Actions</h3>
-          <div class="space-y-2">
-            <Button 
-              label="Schedule Meeting" 
-              icon="pi pi-calendar-plus" 
-              class="p-button-outlined w-full justify-start"
-              @click="scheduleMeeting"
-            />
-            <Button 
-              label="View Documents" 
-              icon="pi pi-file" 
-              class="p-button-outlined w-full justify-start"
-              @click="$router.push('/documents')"
-            />
-            <Button 
-              label="Message Teacher" 
-              icon="pi pi-send" 
-              class="p-button-outlined w-full justify-start"
-              @click="$router.push('/communication')"
-            />
-          </div>
-        </div>
-      </div>
-
-      <!-- Progress Tracking -->
-      <div class="lg:col-span-2 space-y-6">
-        <!-- IEP/504 Goals -->
-        <div class="card">
-          <div class="flex items-center justify-between mb-4">
-            <h3 class="text-lg font-semibold text-gray-900">{{ selectedStudent.planType }} Goals</h3>
-            <Button 
-              label="Add Goal" 
-              icon="pi pi-plus" 
-              class="p-button-sm"
-              @click="showAddGoalDialog = true"
-            />
-          </div>
-          
-          <div v-if="selectedStudent.goals.length === 0" class="text-center py-8">
-            <i class="pi pi-target text-4xl text-gray-300 mb-4"></i>
-            <p class="text-gray-500">No goals set yet. Add goals to track progress.</p>
-          </div>
-          
-          <div v-else class="space-y-4">
-            <div 
-              v-for="goal in selectedStudent.goals" 
-              :key="goal.id"
-              class="border border-gray-200 rounded-lg p-4"
-            >
-              <div class="flex items-start justify-between mb-3">
-                <div class="flex-1">
-                  <h4 class="font-medium text-gray-900">{{ goal.title }}</h4>
-                  <p class="text-sm text-gray-600 mt-1">{{ goal.description }}</p>
-                  <div class="flex items-center space-x-4 mt-2">
-                    <span class="text-xs text-gray-500">Area: {{ goal.area }}</span>
-                    <span class="text-xs text-gray-500">Target: {{ goal.targetDate }}</span>
-                  </div>
-                </div>
-                <div class="text-right">
-                  <div class="text-2xl font-bold text-primary-600">{{ goal.progress }}%</div>
-                  <div class="text-xs text-gray-500">Progress</div>
-                </div>
-              </div>
-              
-              <ProgressBar 
-                :value="goal.progress" 
-                :showValue="false"
-                class="mb-3"
-              />
-              
-              <div class="flex items-center justify-between">
-                <div class="flex space-x-2">
-                  <Tag 
-                    :value="goal.status" 
-                    :severity="getStatusSeverity(goal.status)"
-                    class="text-xs"
-                  />
-                  <Tag 
-                    :value="goal.priority" 
-                    severity="info"
-                    class="text-xs"
-                  />
-                </div>
-                <div class="flex space-x-2">
-                  <Button 
-                    icon="pi pi-pencil" 
-                    class="p-button-text p-button-sm"
-                    @click="editGoal(goal)"
-                  />
-                  <Button 
-                    icon="pi pi-trash" 
-                    class="p-button-text p-button-sm text-red-600"
-                    @click="deleteGoal(goal.id)"
-                  />
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Accommodations & Services -->
-        <div class="card">
-          <div class="flex items-center justify-between mb-4">
-            <h3 class="text-lg font-semibold text-gray-900">Accommodations & Services</h3>
-            <Button 
-              label="Add Accommodation" 
-              icon="pi pi-plus" 
-              class="p-button-sm"
-              @click="showAddAccommodationDialog = true"
-            />
-          </div>
-          
-          <div v-if="selectedStudent.accommodations.length === 0" class="text-center py-8">
-            <i class="pi pi-cog text-4xl text-gray-300 mb-4"></i>
-            <p class="text-gray-500">No accommodations set yet. Add accommodations to track implementation.</p>
-          </div>
-          
-          <div v-else class="space-y-3">
-            <div 
-              v-for="accommodation in selectedStudent.accommodations" 
-              :key="accommodation.id"
-              class="flex items-center justify-between p-3 border border-gray-200 rounded-lg"
-            >
-              <div class="flex-1">
-                <h4 class="font-medium text-gray-900">{{ accommodation.title }}</h4>
-                <p class="text-sm text-gray-600">{{ accommodation.description }}</p>
-                <div class="flex items-center space-x-4 mt-1">
-                  <span class="text-xs text-gray-500">Type: {{ accommodation.type }}</span>
-                  <span class="text-xs text-gray-500">Frequency: {{ accommodation.frequency }}</span>
-                </div>
-              </div>
-              <div class="flex items-center space-x-2">
-                <Tag 
-                  :value="accommodation.status" 
-                  :severity="getAccommodationStatusSeverity(accommodation.status)"
-                  class="text-xs"
-                />
-                <Button 
-                  icon="pi pi-pencil" 
-                  class="p-button-text p-button-sm"
-                  @click="editAccommodation(accommodation)"
-                />
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Progress Notes -->
-        <div class="card">
-          <h3 class="text-lg font-semibold text-gray-900 mb-4">Progress Notes</h3>
-          <div class="space-y-4">
-            <div 
-              v-for="note in selectedStudent.progressNotes" 
-              :key="note.id"
-              class="border-l-4 border-primary-500 pl-4 py-2"
-            >
-              <div class="flex items-center justify-between">
-                <span class="text-sm font-medium text-gray-900">{{ note.title }}</span>
-                <span class="text-xs text-gray-500">{{ formatDate(note.date) }}</span>
-              </div>
-              <p class="text-sm text-gray-600 mt-1">{{ note.content }}</p>
-              <div class="flex items-center space-x-2 mt-2">
-                <Tag 
-                  :value="note.author" 
-                  severity="info"
-                  class="text-xs"
-                />
-                <Tag 
-                  :value="note.category" 
-                  severity="success"
-                  class="text-xs"
-                />
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Add Student Dialog -->
-    <Dialog 
-      v-model:visible="showAddStudentDialog" 
-      header="Add Student" 
-      :modal="true"
-      class="w-full max-w-md"
-    >
+    <!-- Recent Progress Notes -->
+    <div class="card">
+      <h3 class="text-lg font-semibold text-gray-900 mb-4">Recent Progress Notes</h3>
       <div class="space-y-4">
-        <div>
-          <label class="block text-sm font-medium text-gray-700 mb-2">Student Name</label>
-          <InputText 
-            v-model="newStudent.name" 
-            class="w-full"
-            placeholder="Enter student name"
-          />
-        </div>
-        <div>
-          <label class="block text-sm font-medium text-gray-700 mb-2">Grade Level</label>
-          <Dropdown 
-            v-model="newStudent.grade" 
-            :options="gradeOptions"
-            class="w-full"
-            placeholder="Select grade"
-          />
-        </div>
-        <div>
-          <label class="block text-sm font-medium text-gray-700 mb-2">School</label>
-          <InputText 
-            v-model="newStudent.school" 
-            class="w-full"
-            placeholder="Enter school name"
-          />
-        </div>
-        <div>
-          <label class="block text-sm font-medium text-gray-700 mb-2">Plan Type</label>
-          <Dropdown 
-            v-model="newStudent.planType" 
-            :options="planTypeOptions"
-            class="w-full"
-            placeholder="Select plan type"
-          />
+        <div v-for="note in progressNotes" :key="note.id" 
+             class="border-l-4 border-gray-200 pl-4 py-2">
+          <div class="flex items-center justify-between mb-1">
+            <p class="font-medium text-gray-900">{{ note.title }}</p>
+            <span class="text-sm text-gray-500">{{ note.date }}</span>
+          </div>
+          <p class="text-sm text-gray-600">{{ note.content }}</p>
+          <p class="text-xs text-gray-500 mt-1">By: {{ note.author }}</p>
         </div>
       </div>
-      
-      <template #footer>
-        <Button 
-          label="Cancel" 
-          class="p-button-text" 
-          @click="showAddStudentDialog = false"
-        />
-        <Button 
-          label="Add Student" 
-          @click="addStudent"
-          :loading="addingStudent"
-        />
-      </template>
-    </Dialog>
+    </div>
   </div>
 </template>
 
 <script setup>
-import { ref, reactive, onMounted } from 'vue'
-import { useRouter } from 'vue-router'
-import { useToast } from 'primevue/usetoast'
+import { ref } from 'vue'
+import { useAuthStore } from '../stores/auth'
 
 // Components
 import Button from 'primevue/button'
-import Dialog from 'primevue/dialog'
-import InputText from 'primevue/inputtext'
-import Dropdown from 'primevue/dropdown'
-import ProgressBar from 'primevue/progressbar'
-import Tag from 'primevue/tag'
 import Avatar from 'primevue/avatar'
+import Tag from 'primevue/tag'
+import ProgressBar from 'primevue/progressbar'
 
-const router = useRouter()
-const toast = useToast()
+const authStore = useAuthStore()
 
-const selectedStudent = ref(null)
-const showAddStudentDialog = ref(false)
-const showAddGoalDialog = ref(false)
-const showAddAccommodationDialog = ref(false)
-const addingStudent = ref(false)
-
-const newStudent = reactive({
-  name: '',
-  grade: '',
-  school: '',
-  planType: ''
+// Student Information
+const studentInfo = ref({
+  name: 'Alex Johnson',
+  grade: '5th Grade',
+  school: 'Riverside Elementary School',
+  planType: 'IEP'
 })
 
-const gradeOptions = [
-  'Pre-K', 'Kindergarten', '1st Grade', '2nd Grade', '3rd Grade',
-  '4th Grade', '5th Grade', '6th Grade', '7th Grade', '8th Grade',
-  '9th Grade', '10th Grade', '11th Grade', '12th Grade'
-]
+// Progress Statistics
+const progressStats = ref({
+  achieved: 2,
+  inProgress: 3,
+  needsAttention: 1,
+  overallProgress: 75
+})
 
-const planTypeOptions = [
-  'IEP',
-  '504 Plan'
-]
-
-// Sample student data
-const students = ref([
+// Academic Goals
+const academicGoals = ref([
   {
-    id: '1',
-    name: 'Alex Johnson',
-    grade: '3rd Grade',
-    school: 'Lincoln Elementary',
-    planType: 'IEP',
-    planDate: new Date('2024-01-15'),
-    nextReview: new Date('2024-07-15'),
-    goals: [
-      {
-        id: '1',
-        title: 'Reading Comprehension',
-        description: 'Improve reading comprehension skills by answering questions about grade-level texts',
-        area: 'Reading',
-        progress: 75,
-        status: 'On Track',
-        priority: 'High',
-        targetDate: '2024-06-15'
-      },
-      {
-        id: '2',
-        title: 'Math Problem Solving',
-        description: 'Solve multi-step word problems with 80% accuracy',
-        area: 'Mathematics',
-        progress: 60,
-        status: 'Needs Support',
-        priority: 'High',
-        targetDate: '2024-06-15'
-      },
-      {
-        id: '3',
-        title: 'Social Skills',
-        description: 'Participate in group activities and follow classroom rules',
-        area: 'Social/Emotional',
-        progress: 85,
-        status: 'Exceeding',
-        priority: 'Medium',
-        targetDate: '2024-06-15'
-      }
-    ],
-    accommodations: [
-      {
-        id: '1',
-        title: 'Extended Time',
-        description: 'Extended time on tests and assignments (1.5x)',
-        type: 'Testing',
-        frequency: 'All assessments',
-        status: 'Implemented'
-      },
-      {
-        id: '2',
-        title: 'Preferential Seating',
-        description: 'Seat near teacher and away from distractions',
-        type: 'Environmental',
-        frequency: 'Daily',
-        status: 'Implemented'
-      },
-      {
-        id: '3',
-        title: 'Visual Aids',
-        description: 'Use of graphic organizers and visual supports',
-        type: 'Instructional',
-        frequency: 'As needed',
-        status: 'Partially Implemented'
-      }
-    ],
-    progressNotes: [
-      {
-        id: '1',
-        title: 'Reading Progress Update',
-        content: 'Alex has shown significant improvement in reading comprehension. He can now answer 3 out of 4 questions correctly on grade-level texts.',
-        author: 'Ms. Smith',
-        category: 'Academic',
-        date: new Date('2024-01-20')
-      },
-      {
-        id: '2',
-        title: 'Math Support Needed',
-        content: 'Alex continues to struggle with multi-step word problems. Additional visual supports and step-by-step instruction are being provided.',
-        author: 'Mr. Johnson',
-        category: 'Academic',
-        date: new Date('2024-01-18')
-      }
-    ]
+    id: 1,
+    title: 'Reading Comprehension',
+    description: 'Improve reading comprehension skills by answering questions about grade-level texts with 80% accuracy',
+    progress: 85,
+    status: 'On Track',
+    lastUpdated: 'Oct 15, 2024'
+  },
+  {
+    id: 2,
+    title: 'Math Problem Solving',
+    description: 'Solve multi-step word problems using appropriate strategies with 75% accuracy',
+    progress: 60,
+    status: 'In Progress',
+    lastUpdated: 'Oct 12, 2024'
+  },
+  {
+    id: 3,
+    title: 'Written Expression',
+    description: 'Write organized paragraphs with clear topic sentences and supporting details',
+    progress: 70,
+    status: 'On Track',
+    lastUpdated: 'Oct 14, 2024'
   }
 ])
 
-const selectStudent = (student) => {
-  selectedStudent.value = student
-}
-
-const addStudent = async () => {
-  try {
-    addingStudent.value = true
-    
-    const student = {
-      id: Date.now().toString(),
-      name: newStudent.name,
-      grade: newStudent.grade,
-      school: newStudent.school,
-      planType: newStudent.planType,
-      planDate: new Date(),
-      nextReview: new Date(Date.now() + 6 * 30 * 24 * 60 * 60 * 1000), // 6 months from now
-      goals: [],
-      accommodations: [],
-      progressNotes: []
-    }
-    
-    students.value.push(student)
-    selectedStudent.value = student
-    
-    toast.add({
-      severity: 'success',
-      summary: 'Success',
-      detail: 'Student added successfully',
-      life: 3000
-    })
-    
-    showAddStudentDialog.value = false
-    resetNewStudent()
-  } catch (error) {
-    toast.add({
-      severity: 'error',
-      summary: 'Error',
-      detail: 'Failed to add student',
-      life: 3000
-    })
-  } finally {
-    addingStudent.value = false
+// Behavioral Goals
+const behavioralGoals = ref([
+  {
+    id: 1,
+    title: 'Self-Regulation',
+    description: 'Use appropriate coping strategies when feeling frustrated or overwhelmed',
+    progress: 90,
+    status: 'Achieved',
+    lastUpdated: 'Oct 16, 2024'
+  },
+  {
+    id: 2,
+    title: 'Social Interaction',
+    description: 'Initiate and maintain appropriate conversations with peers during group activities',
+    progress: 65,
+    status: 'In Progress',
+    lastUpdated: 'Oct 13, 2024'
   }
-}
+])
 
-const resetNewStudent = () => {
-  newStudent.name = ''
-  newStudent.grade = ''
-  newStudent.school = ''
-  newStudent.planType = ''
-}
+// Accommodations
+const accommodations = ref([
+  {
+    id: 1,
+    name: 'Extended Time',
+    description: '1.5x time for tests and assignments',
+    icon: 'pi pi-clock',
+    status: 'Active'
+  },
+  {
+    id: 2,
+    name: 'Preferential Seating',
+    description: 'Seat near teacher and away from distractions',
+    icon: 'pi pi-map-marker',
+    status: 'Active'
+  },
+  {
+    id: 3,
+    name: 'Break Opportunities',
+    description: 'Request breaks when needed during long tasks',
+    icon: 'pi pi-pause',
+    status: 'Active'
+  },
+  {
+    id: 4,
+    name: 'Assistive Technology',
+    description: 'Access to text-to-speech software',
+    icon: 'pi pi-desktop',
+    status: 'Active'
+  }
+])
 
-const scheduleMeeting = () => {
-  router.push('/meetings')
-}
+// Support Services
+const supportServices = ref([
+  {
+    id: 1,
+    name: 'Resource Room Support',
+    frequency: '3x per week, 45 minutes',
+    provider: 'Ms. Smith',
+    icon: 'pi pi-users'
+  },
+  {
+    id: 2,
+    name: 'Speech Therapy',
+    frequency: '2x per week, 30 minutes',
+    provider: 'Ms. Johnson',
+    icon: 'pi pi-microphone'
+  },
+  {
+    id: 3,
+    name: 'Occupational Therapy',
+    frequency: '1x per week, 30 minutes',
+    provider: 'Mr. Davis',
+    icon: 'pi pi-cog'
+  }
+])
 
-const formatDate = (date) => {
-  return new Date(date).toLocaleDateString()
-}
+// Progress Notes
+const progressNotes = ref([
+  {
+    id: 1,
+    title: 'Reading Progress Update',
+    content: 'Alex has shown significant improvement in reading comprehension. He is now able to answer inferential questions with 85% accuracy, exceeding the goal of 80%.',
+    date: 'Oct 15, 2024',
+    author: 'Ms. Rodriguez (Reading Teacher)'
+  },
+  {
+    id: 2,
+    title: 'Behavioral Observation',
+    content: 'Alex used his self-regulation strategies effectively during a challenging math lesson. He requested a break and returned ready to continue working.',
+    date: 'Oct 14, 2024',
+    author: 'Ms. Smith (Resource Teacher)'
+  },
+  {
+    id: 3,
+    title: 'Math Assessment Results',
+    content: 'Recent math assessment shows Alex is making steady progress on multi-step problems. He needs additional practice with word problems involving fractions.',
+    date: 'Oct 12, 2024',
+    author: 'Mr. Thompson (Math Teacher)'
+  }
+])
 
+// Helper function to get status severity
 const getStatusSeverity = (status) => {
   switch (status) {
-    case 'Exceeding': return 'success'
+    case 'Achieved': return 'success'
     case 'On Track': return 'info'
-    case 'Needs Support': return 'warn'
-    case 'Not Met': return 'danger'
-    default: return 'info'
+    case 'In Progress': return 'warning'
+    case 'Needs Attention': return 'danger'
+    default: return 'secondary'
   }
 }
-
-const getAccommodationStatusSeverity = (status) => {
-  switch (status) {
-    case 'Implemented': return 'success'
-    case 'Partially Implemented': return 'warn'
-    case 'Not Implemented': return 'danger'
-    default: return 'info'
-  }
-}
-
-const editGoal = (goal) => {
-  // Implementation for editing goal
-  console.log('Edit goal:', goal)
-}
-
-const deleteGoal = (goalId) => {
-  if (selectedStudent.value) {
-    selectedStudent.value.goals = selectedStudent.value.goals.filter(g => g.id !== goalId)
-  }
-}
-
-const editAccommodation = (accommodation) => {
-  // Implementation for editing accommodation
-  console.log('Edit accommodation:', accommodation)
-}
-
-onMounted(() => {
-  // Load student data
-  if (students.value.length > 0) {
-    selectedStudent.value = students.value[0]
-  }
-})
 </script>

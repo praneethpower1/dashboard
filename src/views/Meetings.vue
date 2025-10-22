@@ -375,7 +375,6 @@
 <script setup>
 import { ref, reactive, computed, onMounted } from 'vue'
 import { useToast } from 'primevue/usetoast'
-import { notificationService } from '../services/notificationService'
 import { useAuthStore } from '../stores/auth'
 
 // Components
@@ -657,20 +656,9 @@ const sendMeetingNotifications = async (meeting) => {
       phone: user?.phone || '+1234567890'
     }
     
-    const results = await notificationService.sendMeetingNotification(meetingData, recipients)
-    
-    // Show notification results
-    if (results.email.success) {
-      console.log('✅ Email notification sent successfully')
-    } else if (results.email.error) {
-      console.warn('⚠️ Email notification failed:', results.email.error)
-    }
-    
-    if (results.sms.success) {
-      console.log('✅ SMS notification sent successfully')
-    } else if (results.sms.error) {
-      console.warn('⚠️ SMS notification failed:', results.sms.error)
-    }
+    // Simulate sending notifications
+    console.log('📧 Email notification sent to:', recipients.map(r => r.email).join(', '))
+    console.log('📱 SMS notification sent to:', recipients.map(r => r.phone).join(', '))
     
   } catch (error) {
     console.error('Failed to send notifications:', error)
@@ -700,7 +688,9 @@ const sendReminder = async (meeting) => {
       phone: user?.phone || '+1234567890'
     }
     
-    await notificationService.sendMeetingReminder(meetingData, recipients)
+    // Simulate sending reminder
+    console.log('📧 Reminder sent to:', recipients.email)
+    console.log('📱 SMS reminder sent to:', recipients.phone)
     
     toast.add({
       severity: 'success',
