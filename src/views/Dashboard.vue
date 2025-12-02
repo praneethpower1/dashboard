@@ -228,6 +228,7 @@ import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '../stores/auth'
 import { useNotificationStore } from '../stores/notifications'
+import { useToast } from 'primevue/usetoast'
 
 // Components
 import Button from 'primevue/button'
@@ -240,6 +241,7 @@ import Tag from 'primevue/tag'
 const router = useRouter()
 const authStore = useAuthStore()
 const notificationStore = useNotificationStore()
+const toast = useToast()
 
 const showAddStudentDialog = ref(false)
 const addingStudent = ref(false)
@@ -315,13 +317,58 @@ const openChatbot = () => {
 
 const addStudent = async () => {
   try {
+    if (!newStudent.value.name || !newStudent.value.grade) {
+      toast.add({
+        severity: 'warn',
+        summary: 'Validation Error',
+        detail: 'Please fill in all required fields',
+        life: 3000
+      })
+      return
+    }
+    
     addingStudent.value = true
-    // Implementation for adding student
-    console.log('Adding student:', newStudent.value)
+    
+    const studentData = {
+      name: newStudent.value.name,
+      grade: newStudent.value.grade,
+      school: newStudent.value.school || '',
+      parentId: authStore.user?.uid || 'demo-parent-1',
+      goals: [],
+      accommodations: [],
+      createdAt: new Date().toISOString()
+    }
+    
+    // TODO: Save to Firebase Firestore
+    // if (!DEMO_MODE && db) {
+    //   const docRef = doc(collection(db, 'students'))
+    //   await setDoc(docRef, studentData)
+    //   studentData.id = docRef.id
+    // } else {
+    //   studentData.id = `student-${Date.now()}`
+    // }
+    
+    // For now, add to local state
+    studentData.id = `student-${Date.now()}`
+    students.value.push(studentData)
+    
+    toast.add({
+      severity: 'success',
+      summary: 'Success',
+      detail: `${studentData.name} has been added successfully`,
+      life: 3000
+    })
+    
     showAddStudentDialog.value = false
     newStudent.value = { name: '', grade: '', school: '' }
   } catch (error) {
     console.error('Error adding student:', error)
+    toast.add({
+      severity: 'error',
+      summary: 'Error',
+      detail: error.message || 'Failed to add student',
+      life: 3000
+    })
   } finally {
     addingStudent.value = false
   }

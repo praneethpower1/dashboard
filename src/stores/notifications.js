@@ -1,7 +1,6 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import { 
-  getFirestore, 
   collection, 
   query, 
   where, 
@@ -10,8 +9,10 @@ import {
   doc,
   updateDoc,
   addDoc,
+  deleteDoc,
   serverTimestamp
 } from 'firebase/firestore'
+import { db } from '../config/firebase.js'
 import { useAuthStore } from './auth'
 
 export const useNotificationStore = defineStore('notifications', () => {
@@ -27,9 +28,12 @@ export const useNotificationStore = defineStore('notifications', () => {
     try {
       loading.value = true
       const authStore = useAuthStore()
-      if (!authStore.user) return
+      if (!authStore.user || !db) {
+        // Return empty array if no user or db not initialized
+        notifications.value = []
+        return
+      }
 
-      const db = getFirestore()
       const notificationsQuery = query(
         collection(db, 'notifications'),
         where('userId', '==', authStore.user.uid),
@@ -41,8 +45,12 @@ export const useNotificationStore = defineStore('notifications', () => {
           id: doc.id,
           ...doc.data()
         }))
+      }, (err) => {
+        console.error('Error fetching notifications:', err)
+        error.value = err.message
       })
     } catch (err) {
+      console.error('Error in fetchNotifications:', err)
       error.value = err.message
     } finally {
       loading.value = false
@@ -51,20 +59,27 @@ export const useNotificationStore = defineStore('notifications', () => {
 
   const markAsRead = async (notificationId) => {
     try {
-      const db = getFirestore()
+      if (!db) {
+        console.warn('Database not initialized')
+        return
+      }
       await updateDoc(doc(db, 'notifications', notificationId), {
         read: true,
         readAt: serverTimestamp()
       })
     } catch (err) {
+      console.error('Error marking notification as read:', err)
       error.value = err.message
     }
   }
 
   const markAllAsRead = async () => {
     try {
+      if (!db) {
+        console.warn('Database not initialized')
+        return
+      }
       const unreadNotifications = notifications.value.filter(n => !n.read)
-      const db = getFirestore()
       
       const updatePromises = unreadNotifications.map(notification =>
         updateDoc(doc(db, 'notifications', notification.id), {
@@ -75,13 +90,17 @@ export const useNotificationStore = defineStore('notifications', () => {
       
       await Promise.all(updatePromises)
     } catch (err) {
+      console.error('Error marking all notifications as read:', err)
       error.value = err.message
     }
   }
 
   const createNotification = async (userId, title, message, type = 'info') => {
     try {
-      const db = getFirestore()
+      if (!db) {
+        console.warn('Database not initialized')
+        return
+      }
       await addDoc(collection(db, 'notifications'), {
         userId,
         title,
@@ -91,15 +110,20 @@ export const useNotificationStore = defineStore('notifications', () => {
         createdAt: serverTimestamp()
       })
     } catch (err) {
+      console.error('Error creating notification:', err)
       error.value = err.message
     }
   }
 
   const deleteNotification = async (notificationId) => {
     try {
-      const db = getFirestore()
+      if (!db) {
+        console.warn('Database not initialized')
+        return
+      }
       await deleteDoc(doc(db, 'notifications', notificationId))
     } catch (err) {
+      console.error('Error deleting notification:', err)
       error.value = err.message
     }
   }

@@ -651,17 +651,25 @@ const sendMeetingNotifications = async (meeting) => {
       agenda: meeting.description ? [meeting.description] : ['General discussion']
     }
     
-    const recipients = {
-      email: user?.email || 'demo@parent.com',
-      phone: user?.phone || '+1234567890'
-    }
+    const recipientEmail = user?.email || 'demo@parent.com'
+    const recipientPhone = user?.phone || '+1234567890'
     
     // Simulate sending notifications
-    console.log('📧 Email notification sent to:', recipients.map(r => r.email).join(', '))
-    console.log('📱 SMS notification sent to:', recipients.map(r => r.phone).join(', '))
+    console.log('📧 Email notification sent to:', recipientEmail)
+    console.log('📱 SMS notification sent to:', recipientPhone)
+    
+    // TODO: Implement actual notification service integration
+    // await notificationService.sendEmail(recipientEmail, meetingData)
+    // await notificationService.sendSMS(recipientPhone, meetingData)
     
   } catch (error) {
     console.error('Failed to send notifications:', error)
+    toast.add({
+      severity: 'error',
+      summary: 'Notification Error',
+      detail: 'Failed to send meeting notifications',
+      life: 3000
+    })
   }
 }
 
@@ -683,14 +691,15 @@ const sendReminder = async (meeting) => {
       agenda: meeting.description ? [meeting.description] : ['General discussion']
     }
     
-    const recipients = {
-      email: user?.email || 'demo@parent.com',
-      phone: user?.phone || '+1234567890'
-    }
+    const recipientEmail = user?.email || 'demo@parent.com'
+    const recipientPhone = user?.phone || '+1234567890'
     
     // Simulate sending reminder
-    console.log('📧 Reminder sent to:', recipients.email)
-    console.log('📱 SMS reminder sent to:', recipients.phone)
+    console.log('📧 Reminder sent to:', recipientEmail)
+    console.log('📱 SMS reminder sent to:', recipientPhone)
+    
+    // TODO: Implement actual reminder service integration
+    // await notificationService.sendReminder(recipientEmail, meetingData)
     
     toast.add({
       severity: 'success',
@@ -699,6 +708,7 @@ const sendReminder = async (meeting) => {
       life: 2000
     })
   } catch (error) {
+    console.error('Failed to send reminder:', error)
     toast.add({
       severity: 'error',
       summary: 'Error',

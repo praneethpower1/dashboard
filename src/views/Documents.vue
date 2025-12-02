@@ -429,35 +429,74 @@ const createFolder = () => {
   })
 }
 
+const uploadedFiles = ref([])
+
 const handleFileUpload = (event) => {
   console.log('Files selected:', event.files)
+  if (event.files && event.files.length > 0) {
+    uploadedFiles.value = Array.from(event.files)
+  }
 }
 
 const uploadDocuments = async () => {
   try {
+    if (uploadedFiles.value.length === 0) {
+      toast.add({
+        severity: 'warn',
+        summary: 'No Files',
+        detail: 'Please select at least one file to upload',
+        life: 3000
+      })
+      return
+    }
+    
     uploading.value = true
     
-    // Implementation for uploading documents
-    console.log('Uploading documents:', {
-      type: uploadType.value,
-      description: uploadDescription.value,
-      tags: uploadTags.value
+    // Process each file
+    const newDocuments = uploadedFiles.value.map((file, index) => {
+      const fileExtension = file.name.split('.').pop().toLowerCase()
+      const documentType = fileExtension === 'pdf' ? 'pdf' : 
+                          ['doc', 'docx'].includes(fileExtension) ? 'docx' :
+                          ['jpg', 'jpeg', 'png', 'gif'].includes(fileExtension) ? 'image' : 'txt'
+      
+      return {
+        id: `doc-${Date.now()}-${index}`,
+        name: file.name,
+        type: documentType,
+        size: file.size,
+        modifiedAt: new Date(),
+        url: URL.createObjectURL(file), // Temporary URL for preview
+        shared: false,
+        tags: uploadTags.value ? uploadTags.value.split(',').map(t => t.trim()) : []
+      }
     })
+    
+    // Add to documents list
+    documents.value.unshift(...newDocuments)
+    
+    // TODO: Implement actual file upload to Firebase Storage or backend
+    // const storage = getStorage()
+    // for (const file of uploadedFiles.value) {
+    //   const storageRef = ref(storage, `documents/${user.uid}/${file.name}`)
+    //   await uploadBytes(storageRef, file)
+    // }
     
     toast.add({
       severity: 'success',
       summary: 'Success',
-      detail: 'Documents uploaded successfully',
+      detail: `${uploadedFiles.value.length} document(s) uploaded successfully`,
       life: 3000
     })
     
     showUploadDialog.value = false
     resetUploadForm()
+    uploadedFiles.value = []
   } catch (error) {
+    console.error('Error uploading documents:', error)
     toast.add({
       severity: 'error',
       summary: 'Error',
-      detail: 'Failed to upload documents',
+      detail: error.message || 'Failed to upload documents',
       life: 3000
     })
   } finally {
@@ -469,6 +508,7 @@ const resetUploadForm = () => {
   uploadType.value = ''
   uploadDescription.value = ''
   uploadTags.value = ''
+  uploadedFiles.value = []
 }
 
 onMounted(() => {

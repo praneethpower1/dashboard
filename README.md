@@ -1,4 +1,4 @@
-# 🎯 IEP/504 Parent Support Platform
+lets # 🎯 IEP/504 Parent Support Platform
 
 A comprehensive digital platform designed to support parents, educators, and students through the IEP (Individualized Education Program) and 504 plan processes. This platform addresses key pain points in special education advocacy and provides AI-powered assistance for better outcomes.
 

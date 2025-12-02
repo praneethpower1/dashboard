@@ -7,7 +7,32 @@
     <title>Education Resource Hub - Universal Learning Platform</title>
   </head>
   <body>
-    <div id="app"></div>
+    <div id="app">
+      <div style="display: flex; justify-content: center; align-items: center; height: 100vh; font-family: system-ui;">
+        <div style="text-align: center;">
+          <h2>Education Resource Hub</h2>
+          <p>Loading...</p>
+          <p style="font-size: 12px; color: #666; margin-top: 20px;">If this takes too long, try refreshing the page</p>
+        </div>
+      </div>
+    </div>
+    
+    <script>
+      // Safari timeout fallback
+      setTimeout(function() {
+        if (document.getElementById('app').innerHTML.includes('Loading...')) {
+          document.getElementById('app').innerHTML = `
+            <div style="display: flex; justify-content: center; align-items: center; height: 100vh; font-family: system-ui; text-align: center;">
+              <div>
+                <h2>Education Resource Hub</h2>
+                <p>Loading is taking longer than expected.</p>
+                <button onclick="window.location.reload()" style="padding: 10px 20px; margin-top: 10px; background: #007bff; color: white; border: none; border-radius: 4px; cursor: pointer;">Refresh Page</button>
+              </div>
+            </div>
+          `
+        }
+      }, 10000); // 10 second timeout
+    </script>
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>

@@ -1,14 +1,12 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import { 
-  getAuth, 
   signInWithEmailAndPassword, 
   createUserWithEmailAndPassword,
   signOut as firebaseSignOut,
   onAuthStateChanged
 } from 'firebase/auth'
 import { 
-  getFirestore, 
   doc, 
   getDoc, 
   setDoc,
@@ -17,26 +15,11 @@ import {
   where,
   getDocs
 } from 'firebase/firestore'
-import { initializeApp } from 'firebase/app'
+import { auth, db } from '../config/firebase.js'
 import { demoAuth, demoUsers, demoStudents } from './demoAuth.js'
 
-// Firebase configuration - Demo Mode
-const firebaseConfig = {
-  apiKey: "demo-api-key",
-  authDomain: "demo-project.firebaseapp.com",
-  projectId: "demo-project-id",
-  storageBucket: "demo-project.appspot.com",
-  messagingSenderId: "123456789",
-  appId: "demo-app-id"
-}
-
-// Demo mode flag
-const DEMO_MODE = true
-
-// Initialize Firebase
-const app = initializeApp(firebaseConfig)
-const auth = getAuth(app)
-const db = getFirestore(app)
+// Demo mode flag - set to false to use real Firebase
+const DEMO_MODE = false
 
 export const useAuthStore = defineStore('auth', () => {
   const user = ref(null)
@@ -45,47 +28,68 @@ export const useAuthStore = defineStore('auth', () => {
 
   const isAuthenticated = computed(() => !!user.value)
 
-  // Initialize auth state listener
+  // Initialize auth state listener with Safari compatibility
   if (DEMO_MODE) {
-    // Demo mode - use localStorage
-    const existingUser = demoAuth.getCurrentUser()
-    if (existingUser) {
-      user.value = existingUser
+    // Demo mode - use localStorage with error handling
+    try {
+      const existingUser = demoAuth.getCurrentUser()
+      if (existingUser) {
+        user.value = existingUser
+      }
+      
+      // Listen for auth state changes
+      demoAuth.onAuthStateChanged((demoUser) => {
+        user.value = demoUser
+      })
+    } catch (error) {
+      console.error('Demo auth initialization error:', error)
+      user.value = null
     }
-    
-    // Listen for auth state changes
-    demoAuth.onAuthStateChanged((demoUser) => {
-      user.value = demoUser
-    })
   } else {
     // Firebase mode
-    onAuthStateChanged(auth, async (firebaseUser) => {
-      if (firebaseUser) {
-        try {
-          // Get user profile from Firestore
-          const userDoc = await getDoc(doc(db, 'users', firebaseUser.uid))
-          if (userDoc.exists()) {
-            user.value = { ...firebaseUser, ...userDoc.data() }
-          } else {
-            // Create user profile if it doesn't exist
-            const newUser = {
+    if (auth && db) {
+      onAuthStateChanged(auth, async (firebaseUser) => {
+        if (firebaseUser) {
+          try {
+            // Get user profile from Firestore
+            const userDoc = await getDoc(doc(db, 'users', firebaseUser.uid))
+            if (userDoc.exists()) {
+              user.value = { ...firebaseUser, ...userDoc.data() }
+              // Store in localStorage for persistence
+              localStorage.setItem('user', JSON.stringify(user.value))
+            } else {
+              // Create user profile if it doesn't exist
+              const newUser = {
+                uid: firebaseUser.uid,
+                email: firebaseUser.email,
+                name: firebaseUser.displayName || firebaseUser.email?.split('@')[0] || 'User',
+                role: 'parent', // default role
+                createdAt: new Date().toISOString()
+              }
+              await setDoc(doc(db, 'users', firebaseUser.uid), newUser)
+              user.value = newUser
+              localStorage.setItem('user', JSON.stringify(newUser))
+            }
+          } catch (err) {
+            console.error('Error fetching user profile:', err)
+            error.value = err.message
+            // Fallback to Firebase user data if Firestore fails
+            user.value = {
               uid: firebaseUser.uid,
               email: firebaseUser.email,
-              name: firebaseUser.displayName || '',
-              role: 'parent', // default role
-              createdAt: new Date().toISOString()
+              name: firebaseUser.displayName || firebaseUser.email?.split('@')[0] || 'User',
+              role: 'parent'
             }
-            await setDoc(doc(db, 'users', firebaseUser.uid), newUser)
-            user.value = newUser
+            localStorage.setItem('user', JSON.stringify(user.value))
           }
-        } catch (err) {
-          console.error('Error fetching user profile:', err)
-          error.value = err.message
+        } else {
+          user.value = null
+          localStorage.removeItem('user')
         }
-      } else {
-        user.value = null
-      }
-    })
+      })
+    } else {
+      console.error('Firebase not initialized. Please check your configuration.')
+    }
   }
 
   const signIn = async (email, password) => {
@@ -160,8 +164,19 @@ export const useAuthStore = defineStore('auth', () => {
     try {
       if (!user.value) throw new Error('No user logged in')
       
-      await setDoc(doc(db, 'users', user.value.uid), updates, { merge: true })
-      user.value = { ...user.value, ...updates }
+      if (DEMO_MODE) {
+        // Demo mode - update in memory
+        user.value = { ...user.value, ...updates }
+        localStorage.setItem('user', JSON.stringify(user.value))
+      } else {
+        if (db) {
+          await setDoc(doc(db, 'users', user.value.uid), updates, { merge: true })
+          user.value = { ...user.value, ...updates }
+          localStorage.setItem('user', JSON.stringify(user.value))
+        } else {
+          throw new Error('Database not initialized')
+        }
+      }
     } catch (err) {
       error.value = err.message
       throw err
@@ -176,14 +191,20 @@ export const useAuthStore = defineStore('auth', () => {
         // Return demo students for demo parent
         return demoStudents.filter(student => student.parentId === user.value.uid)
       } else {
-        const studentsQuery = query(
-          collection(db, 'students'),
-          where('parentId', '==', user.value.uid)
-        )
-        const snapshot = await getDocs(studentsQuery)
-        return snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }))
+        if (db) {
+          const studentsQuery = query(
+            collection(db, 'students'),
+            where('parentId', '==', user.value.uid)
+          )
+          const snapshot = await getDocs(studentsQuery)
+          return snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }))
+        } else {
+          console.warn('Database not initialized, returning empty array')
+          return []
+        }
       }
     } catch (err) {
+      console.error('Error fetching students:', err)
       error.value = err.message
       return []
     }
